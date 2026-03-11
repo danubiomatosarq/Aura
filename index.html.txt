@@ -339,6 +339,7 @@
                             <div class="form-grid" style="margin-bottom: 1.5rem;">
                                 <div class="form-group"><label>Data da Limpeza</label><input type="date" id="reg-data" required></div>
                                 <div class="form-group"><label>Setor / Local</label><select id="reg-setor" onchange="renderLeitosLimpeza()" required><option value="">Carregando setores...</option></select></div>
+                                <div class="form-group"><label>Turno</label><select id="reg-turno" required><option value="">Selecione...</option><option value="Diurno">Diurno</option><option value="Noturno">Noturno</option></select></div>
                             </div>
 
                             <div id="leitos-container"></div>
@@ -372,6 +373,13 @@
 
                             <div class="form-group full" style="margin-top: 2rem;">
                                 <button type="button" id="btn-salvar-reg" class="btn-submit liquid-glass" style="width: 100%;" onclick="enviarRegistroLimpezaNovo()"><span class="material-symbols-rounded">save</span> Gravar Registro</button>
+                            </div>
+
+                            <div class="form-group full" style="margin-top: 0.5rem;">
+                                <div style="background: rgba(61, 172, 184, 0.08); border: 1px solid rgba(61, 172, 184, 0.2); border-radius: 12px; padding: 0.9rem; color: var(--text-secondary); font-size: 0.9rem;">
+                                    <strong style="color: var(--text-heading);">Orientação para aba da planilha (Registos de Limpeza):</strong><br>
+                                    Registre os cabeçalhos nesta ordem: <em>Timestamp</em>, <em>Data da Limpeza</em>, <em>Setor/Local</em>, <em>Turno</em>, <em>Leitos (Resumo)</em>, <em>Avaliação</em> e <em>Checklist de Áreas</em>.
+                                </div>
                             </div>
                         </div>
 
@@ -1068,15 +1076,15 @@
         function removeConfigItemLimpeza(listName, index) { const removido = appState[listName][index]; appState[listName].splice(index, 1); if (listName === 'setores') { delete appState.leitosLimpezaPorSetor[removido]; delete appState.areasLimpezaPorSetor[removido]; } renderDynamicLists(); showToast('Removido!', 'delete'); }
 
         function enviarRegistroLimpezaNovo() {
-            const dataEl = document.getElementById('reg-data'); const setorEl = document.getElementById('reg-setor'); if (!dataEl || !setorEl) { showToast('Erro interno', 'error', 'var(--danger)'); return; } const data = dataEl.value; const setor = setorEl.value; const avaliacaoEl = document.getElementById('reg-avaliacao'); const avaliacao = avaliacaoEl ? avaliacaoEl.value : '';
-            if (!data || !setor) { showToast('Preencha data e setor!', 'error', 'var(--danger)'); return; }
+            const dataEl = document.getElementById('reg-data'); const setorEl = document.getElementById('reg-setor'); const turnoEl = document.getElementById('reg-turno'); if (!dataEl || !setorEl || !turnoEl) { showToast('Erro interno', 'error', 'var(--danger)'); return; } const data = dataEl.value; const setor = setorEl.value; const turno = turnoEl.value; const avaliacaoEl = document.getElementById('reg-avaliacao'); const avaliacao = avaliacaoEl ? avaliacaoEl.value : '';
+            if (!data || !setor || !turno) { showToast('Preencha data, setor e turno!', 'error', 'var(--danger)'); return; }
             const leitosData = [];
             document.querySelectorAll('.leito-row').forEach(row => { const iniEl = row.querySelector('.leito-inicio'); const fimEl = row.querySelector('.leito-fim'); const leito = row.querySelector('.leito-header span').textContent.replace('Leito ', ''); leitosData.push({ leito, inicio: iniEl ? iniEl.value : '', fim: fimEl ? fimEl.value : '' }); });
             const checklistData = [];
             document.querySelectorAll('#checklist-table-body tr').forEach(row => { const area = row.querySelector('td:first-child').textContent; const concorrente = row.querySelector('.check-concorrente').checked; const manutencao = row.querySelector('.check-manutencao').checked; const terminal = row.querySelector('.check-terminal').checked; checklistData.push({ area, concorrente, manutencao, terminal }); });
-            const dados = { data, setor, avaliacao, leitos: leitosData, checklist: checklistData };
+            const dados = { data, setor, turno, avaliacao, leitos: leitosData, checklist: checklistData };
             const btn = document.getElementById('btn-salvar-reg'); if (!btn) return; const original = btn.innerHTML; setButtonLoading(btn, 'sync', 'Salvando...'); btn.disabled = true;
-            if (typeof google !== 'undefined') { google.script.run.withSuccessHandler(function(res) { btn.innerHTML = original; btn.disabled = false; if (res && res.sucesso) { showToast(res.mensagem, 'cloud_done'); document.getElementById('reg-data').value = ''; document.getElementById('reg-setor').value = ''; if (document.getElementById('reg-avaliacao')) document.getElementById('reg-avaliacao').value = ''; if (document.getElementById('leitos-container')) document.getElementById('leitos-container').innerHTML = ''; if (document.getElementById('checklist-table-body')) document.getElementById('checklist-table-body').innerHTML = ''; } else { showToast(res ? res.mensagem : 'Erro', 'error', 'var(--danger)'); } }).withFailureHandler(function(e) { btn.innerHTML = original; btn.disabled = false; showToast('Erro de conexão', 'wifi_off', 'var(--danger)'); }).salvarRegistroLimpezaNovo(dados); }
+            if (typeof google !== 'undefined') { google.script.run.withSuccessHandler(function(res) { btn.innerHTML = original; btn.disabled = false; if (res && res.sucesso) { showToast(res.mensagem, 'cloud_done'); document.getElementById('reg-data').value = ''; document.getElementById('reg-setor').value = ''; if (document.getElementById('reg-turno')) document.getElementById('reg-turno').value = ''; if (document.getElementById('reg-avaliacao')) document.getElementById('reg-avaliacao').value = ''; if (document.getElementById('leitos-container')) document.getElementById('leitos-container').innerHTML = ''; if (document.getElementById('checklist-table-body')) document.getElementById('checklist-table-body').innerHTML = ''; } else { showToast(res ? res.mensagem : 'Erro', 'error', 'var(--danger)'); } }).withFailureHandler(function(e) { btn.innerHTML = original; btn.disabled = false; showToast('Erro de conexão', 'wifi_off', 'var(--danger)'); }).salvarRegistroLimpezaNovo(dados); }
         }
 
         function addConfigItem(listName, inputId) { const inputField = document.getElementById(inputId); if (!inputField) return; const value = inputField.value.trim().toUpperCase(); if(value && !appState[listName].includes(value)) { appState[listName].unshift(value); if (listName === 'areas') appState.locaisPorArea[value] = []; if (listName === 'setoresGiro') appState.leitosPorSetor[value] = []; if (listName === 'setores') { appState.leitosLimpezaPorSetor[value] = []; appState.areasLimpezaPorSetor[value] = []; } inputField.value = ''; renderDynamicLists(); showToast('Adicionado com sucesso!', 'add_task'); } }
