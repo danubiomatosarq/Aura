@@ -1,0 +1,301 @@
+function doGet() {
+  return HtmlService.createHtmlOutputFromFile('index')
+      .setTitle('Sistema Aura')
+      .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)
+      .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}
+
+// =========================================================================
+// TRAVA DE SEGURANÇA (VERIFICA O EMAIL)
+// =========================================================================
+function getAdminStatus() {
+  // Recupera o e-mail do usuário (ativa -> efetiva como fallback)
+  var email = '';
+  try {
+    email = Session.getActiveUser().getEmail() || '';
+  } catch(e) {
+    email = '';
+  }
+  if (!email) {
+    try {
+      email = Session.getEffectiveUser().getEmail() || '';
+    } catch(e) {
+      email = '';
+    }
+  }
+
+  email = (email || '').toString().toLowerCase().trim();
+
+  // Lista de administradores (adicionar e-mails conforme necessário)
+  var ADMINS = [
+    'danubio.gdsm@isgh.org.br'
+  ];
+
+  // Marca como administrador se estiver na lista de ADMINS
+  var isAdmin = ADMINS.indexOf(email) !== -1;
+
+  // Compatibilidade: tratar contas com 'gestor' no local-part como admin (ajuste se necessário)
+  if (!isAdmin && email.indexOf('gestor') !== -1) {
+    isAdmin = true;
+  }
+
+  return {
+    email: email,
+    isAdmin: isAdmin
+  };
+}
+
+// =========================================================================
+// CONFIGURAÇÃO DA PLANILHA
+// =========================================================================
+var PLANILHA_ID = "10SfpMy0FoY7v5po-RKXx3r-Xbwr-LtnyoTvOw1I-RzI";
+
+// =========================================================================
+// FUNÇÕES DE SALVAMENTO
+// =========================================================================
+
+// NOVO: Limpeza (com leitos, horários, avaliação e checklist de áreas)
+function salvarRegistroLimpezaNovo(dados) {
+  try {
+    var ss = SpreadsheetApp.openById(PLANILHA_ID);
+    var aba = ss.getSheetByName("Registos de Limpeza"); 
+    if (!aba) return {sucesso: false, mensagem: "Aba 'Registos de Limpeza' não encontrada."};
+    
+    var dataTimestamp = new Date();
+    
+    // Processar leitos com horários
+    var leitosResumo = dados.leitos.map(function(leito) {
+      return "Leito " + leito.leito + ": " + (leito.inicio || "N/A") + " - " + (leito.fim || "N/A");
+    }).join(" | ");
+    
+    // Processar checklist de áreas
+    var checklistResumo = dados.checklist.map(function(item) {
+      var tipos = [];
+      if (item.concorrente) tipos.push("Concorrente");
+      if (item.manutencao) tipos.push("Manutenção");
+      if (item.terminal) tipos.push("Terminal");
+      return item.area + ": " + (tipos.length > 0 ? tipos.join(", ") : "Nenhuma");
+    }).join(" | ");
+    
+    var linha = [
+      dataTimestamp,
+      dados.data,
+      dados.setor,
+      leitosResumo,
+      dados.avaliacao,
+      checklistResumo
+    ];
+    
+    aba.appendRow(linha);
+    return {sucesso: true, mensagem: "Registro de limpeza salvo com sucesso!"};
+  } catch (erro) { 
+    return {sucesso: false, mensagem: "Erro: " + erro.message}; 
+  }
+}
+
+// Limpeza (original - mantida para compatibilidade)
+function salvarRegistroLimpeza(dados) {
+  try {
+    var ss = SpreadsheetApp.openById(PLANILHA_ID);
+    var aba = ss.getSheetByName("Registos de Limpeza"); 
+    if (!aba) return {sucesso: false, mensagem: "Aba 'Registos de Limpeza' não encontrada."};
+    
+    var dataTimestamp = new Date(); 
+    var linha = [dataTimestamp, dados.dataLimpeza, dados.setor, dados.horaInicio, dados.horaFim, dados.tipoLimpeza, dados.colaborador];
+    
+    aba.appendRow(linha);
+    return {sucesso: true, mensagem: "Registro salvo com sucesso!"};
+  } catch (erro) { return {sucesso: false, mensagem: "Erro: " + erro.message}; }
+}
+
+// Rondas (com envio de imagens para o Drive)
+function salvarRonda(dadosRonda) {
+  try {
+    var ss = SpreadsheetApp.openById(PLANILHA_ID);
+    var aba = ss.getSheetByName("Registos de Rondas"); 
+    if (!aba) return {sucesso: false, mensagem: "Aba não encontrada."};
+    
+    var pastaDestino = DriveApp.getFolderById('1IfhFWZFgO9CpkerQ1jDfkaEbIddlbnhP');
+    var dataTs = new Date(); var idUnico = "RND-" + dataTs.getTime(); 
+    
+    dadosRonda.locais.forEach(function(localInfo) {
+      var linkFoto = "Sem foto";
+      if (localInfo.arquivo && localInfo.arquivo.base64) {
+        var blob = Utilities.newBlob(Utilities.base64Decode(localInfo.arquivo.base64), localInfo.arquivo.tipo, localInfo.arquivo.nome);
+        linkFoto = pastaDestino.createFile(blob).setName("Evidencia_" + localInfo.nomeLocal + "_" + idUnico).getUrl(); 
+      }
+      aba.appendRow([dataTs, idUnico, dadosRonda.auditor, dadosRonda.area, localInfo.nomeLocal, localInfo.status, localInfo.itensNC.join(", "), localInfo.descricao, linkFoto]);
+    });
+    return {sucesso: true, mensagem: "Auditoria e Evidências Salvas!"};
+  } catch (erro) { return {sucesso: false, mensagem: "Erro: " + erro.message}; }
+}
+
+// Estoque - Contagens
+function salvarContagensLote(dadosArray) {
+  try {
+    var ss = SpreadsheetApp.openById(PLANILHA_ID);
+    var aba = ss.getSheetByName("Estoque - Contagens"); 
+    if (!aba) return {sucesso: false, mensagem: "Aba não encontrada."};
+    var dataTs = new Date();
+    dadosArray.forEach(function(dado) { aba.appendRow([dataTs, dado.item, dado.quantidade]); });
+    return {sucesso: true, mensagem: dadosArray.length + " contagens atualizadas!"};
+  } catch (erro) { return {sucesso: false, mensagem: "Erro: " + erro.message}; }
+}
+
+// Estoque - EPIs
+function salvarProtocoloEPI(dados) {
+  try {
+    var ss = SpreadsheetApp.openById(PLANILHA_ID);
+    var aba = ss.getSheetByName("Estoque - EPIs"); 
+    if (!aba) return {sucesso: false, mensagem: "Aba não encontrada."};
+    var pastaDestino = DriveApp.getFolderById('1IfhFWZFgO9CpkerQ1jDfkaEbIddlbnhP');
+    var dataTs = new Date(); var linkArquivo = "Sem anexo";
+    if (dados.arquivo && dados.arquivo.base64) {
+      var blob = Utilities.newBlob(Utilities.base64Decode(dados.arquivo.base64), dados.arquivo.tipo, dados.arquivo.nome);
+      linkArquivo = pastaDestino.createFile(blob).setName("EPI_Protocolo_" + dataTs.getTime()).getUrl(); 
+    }
+    aba.appendRow([dataTs, dados.dataEntrega, linkArquivo]);
+    return {sucesso: true, mensagem: "Protocolo salvo!"};
+  } catch (erro) { return {sucesso: false, mensagem: "Erro: " + erro.message}; }
+}
+
+// Estoque - Notas Fiscais
+function salvarNotaFiscal(dados) {
+  try {
+    var ss = SpreadsheetApp.openById(PLANILHA_ID);
+    var aba = ss.getSheetByName("Estoque - Notas Fiscais"); 
+    if (!aba) return {sucesso: false, mensagem: "Aba não encontrada."};
+    var pastaDestino = DriveApp.getFolderById('1IfhFWZFgO9CpkerQ1jDfkaEbIddlbnhP');
+    var dataTs = new Date(); var linkArquivo = "Sem anexo";
+    if (dados.arquivo && dados.arquivo.base64) {
+      var blob = Utilities.newBlob(Utilities.base64Decode(dados.arquivo.base64), dados.arquivo.tipo, dados.arquivo.nome);
+      linkArquivo = pastaDestino.createFile(blob).setName("NF_" + dados.fornecedor + "_" + dataTs.getTime()).getUrl(); 
+    }
+    aba.appendRow([dataTs, dados.dataNF, dados.fornecedor, linkArquivo]);
+    return {sucesso: true, mensagem: "Nota arquivada!"};
+  } catch (erro) { return {sucesso: false, mensagem: "Erro: " + erro.message}; }
+}
+
+// Giro de Leitos
+function salvarGiroLeito(dados) {
+  try {
+    var ss = SpreadsheetApp.openById(PLANILHA_ID);
+    var aba = ss.getSheetByName("Giro de Leitos"); 
+    if (!aba) return {sucesso: false, mensagem: "Aba não encontrada."};
+    aba.appendRow([new Date(), dados.data, dados.hora, dados.setor, dados.leito]);
+    return {sucesso: true, mensagem: "Giro de leito registrado!"};
+  } catch (erro) { return {sucesso: false, mensagem: "Erro: " + erro.message}; }
+}
+
+// Ronda Técnica
+function salvarRondaTecnica(dados) {
+  try {
+    var ss = SpreadsheetApp.openById(PLANILHA_ID);
+    var aba = ss.getSheetByName("Registos de Rondas"); 
+    if (!aba) return {sucesso: false, mensagem: "Aba 'Registos de Rondas' não encontrada."};
+    
+    var dataTimestamp = new Date();
+    var idUnico = "RND-TEC-" + dataTimestamp.getTime();
+    
+    // Processar checklist
+    var checklistResumo = [];
+    for (var item in dados.checklist) {
+      var status = dados.checklist[item].status;
+      var obs = dados.checklist[item].observacao || "";
+      checklistResumo.push(item + ": " + status + (obs ? " (" + obs + ")" : ""));
+    }
+    var checklistTexto = checklistResumo.join(" | ");
+    
+    var linha = [
+      dataTimestamp,
+      idUnico,
+      "Ronda Técnica", // Auditor
+      dados.setor, // Área
+      dados.leito, // Local
+      "Concluída", // Status
+      "", // Itens NC (vazio para técnica)
+      checklistTexto, // Descrição
+      "" // Link Foto (vazio)
+    ];
+    
+    aba.appendRow(linha);
+    return {sucesso: true, mensagem: "Ronda técnica registrada com sucesso!"};
+  } catch (erro) { 
+    return {sucesso: false, mensagem: "Erro: " + erro.message}; 
+  }
+}
+
+// =========================================================================
+// MÓDULO ROUPARIA
+// =========================================================================
+function salvarRegistroRouparia(dados) {
+  try {
+    var ss = SpreadsheetApp.openById(PLANILHA_ID);
+    var nomeAba = dados.modulo === 'Entrega' ? 'Rouparia - Entregas' : 'Rouparia - Solicitacoes';
+    var aba = ss.getSheetByName(nomeAba); 
+    if (!aba) return {sucesso: false, mensagem: "Aba '" + nomeAba + "' não encontrada. Crie a aba na planilha."};
+    
+    var dataTimestamp = new Date();
+    var idRegistro = dados.idRegistro || ("ROUP-" + Math.random().toString(36).substr(2, 6).toUpperCase());
+    
+    var linha = [
+      dataTimestamp,      // A: Timestamp
+      idRegistro,         // B: ID Registro
+      dados.data,         // C: Data
+      dados.hora,         // D: Hora
+      dados.setor,        // E: Setor
+      dados.tipo,         // F: Tipo de Enxoval
+      dados.qtd,          // G: Quantidade
+      dados.prontuario,   // H: Prontuário
+      "Pendente"          // I: Status
+    ];
+    
+    aba.appendRow(linha);
+    return {sucesso: true, mensagem: dados.modulo + " registrada com sucesso!", idRegistro: idRegistro};
+  } catch (erro) { 
+    return {sucesso: false, mensagem: "Erro: " + erro.message}; 
+  }
+}
+
+function atualizarStatusRouparia(idRegistro, modulo) {
+  try {
+    var ss = SpreadsheetApp.openById(PLANILHA_ID);
+    var nomeAba = modulo === 'Entrega' ? 'Rouparia - Entregas' : 'Rouparia - Solicitacoes';
+    var aba = ss.getSheetByName(nomeAba); 
+    if (!aba) return {sucesso: false, mensagem: "Aba '" + nomeAba + "' não encontrada."};
+    
+    var data = aba.getDataRange().getValues();
+    // ID na coluna B (índice 1) e Status na coluna I (índice 8)
+    for (var i = 1; i < data.length; i++) {
+      if (data[i][1] == idRegistro) {
+        aba.getRange(i + 1, 9).setValue("Atendido");
+        return {sucesso: true, mensagem: "Status atualizado para Atendido!"};
+      }
+    }
+    return {sucesso: false, mensagem: "Registro não encontrado."};
+  } catch (erro) { 
+    return {sucesso: false, mensagem: "Erro ao atualizar: " + erro.message}; 
+  }
+}
+
+function salvarColetaRouparia(dados) {
+  try {
+    var ss = SpreadsheetApp.openById(PLANILHA_ID);
+    var aba = ss.getSheetByName("Rouparia - Coletas"); 
+    if (!aba) return {sucesso: false, mensagem: "Aba 'Rouparia - Coletas' não encontrada. Crie a aba na planilha."};
+    
+    var dataTimestamp = new Date();
+    
+    var linha = [
+      dataTimestamp,      // A: Timestamp
+      dados.data,         // B: Data
+      dados.hora,         // C: Hora
+      dados.qtd           // D: Quantidade Total
+    ];
+    
+    aba.appendRow(linha);
+    return {sucesso: true, mensagem: "Coleta registrada com sucesso!"};
+  } catch (erro) { 
+    return {sucesso: false, mensagem: "Erro: " + erro.message}; 
+  }
+}

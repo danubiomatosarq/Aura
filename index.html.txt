@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema Aura - Gestão em Hotelaria Hospitalar</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0">
+    <style>
+        :root {
+            --primary-solid: #3dacb8; --primary-light: #6ad1db; --primary-dark: #278893;
+            --accent: #ff748e; --accent-light: #ff91a5;
+            --bg-body: #f5f4f9; --bg-gray: #f2f7f9; --text-main: #334155; --text-heading: #1e293b; --text-muted: #94a3b8;
+            --success: #10b981; --warning: #f59e0b; --danger: #ef4444;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+        body { background-color: var(--bg-body); color: var(--text-main); display: flex; justify-content: center; align-items: center; height: 100vh; overflow: hidden; padding: 2rem; }
+        .app-container { width: 100%; max-width: 1400px; height: 92vh; display: flex; gap: 2rem; position: relative; align-items: stretch; }
+
+        .liquid-glass { background: linear-gradient(135deg, rgba(61, 172, 184, 0.8) 0%, rgba(61, 172, 184, 0.4) 100%); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px); border-top: 2px solid rgba(255, 255, 255, 0.9); border-left: 2px solid rgba(255, 255, 255, 0.9); border-bottom: 1px solid rgba(255, 255, 255, 0.2); border-right: 1px solid rgba(255, 255, 255, 0.2); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1), inset 0 0 30px rgba(255, 255, 255, 0.5); color: white; }
+        .liquid-glass-white { background: linear-gradient(135deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.5) 100%); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px); border-top: 2px solid rgba(255, 255, 255, 1); border-left: 2px solid rgba(255, 255, 255, 1); border-bottom: 1px solid rgba(255, 255, 255, 0.4); border-right: 1px solid rgba(255, 255, 255, 0.4); box-shadow: 0 15px 35px rgba(0, 0, 0, 0.05), inset 0 0 25px rgba(255, 255, 255, 0.8); }
+        .liquid-glass-pink { background: linear-gradient(135deg, rgba(255, 116, 142, 0.85) 0%, rgba(255, 116, 142, 0.5) 100%); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px); border-top: 2px solid rgba(255, 255, 255, 0.9); border-left: 2px solid rgba(255, 255, 255, 0.9); box-shadow: 0 15px 35px rgba(255, 116, 142, 0.3), inset 0 0 25px rgba(255, 255, 255, 0.6); color: white; }
+        .liquid-glass-dark { background: linear-gradient(135deg, rgba(39, 136, 147, 0.85) 0%, rgba(39, 136, 147, 0.5) 100%); backdrop-filter: blur(25px); border-top: 2px solid rgba(255, 255, 255, 0.7); border-left: 2px solid rgba(255, 255, 255, 0.7); box-shadow: 0 15px 35px rgba(39, 136, 147, 0.35), inset 0 0 25px rgba(255, 255, 255, 0.4); color: white; }
+
+        .app-content-wrapper { flex: 1; border-radius: 40px; display: flex; padding: 1.5rem 2rem; gap: 2rem; overflow: hidden; height: 100%; background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(30px); border: 1px solid rgba(255, 255, 255, 1); box-shadow: 0 30px 60px rgba(0, 0, 0, 0.08); }
+        .left-column { display: flex; flex-direction: column; align-items: stretch; width: 320px; flex-shrink: 0; gap: 1rem; height: 100%; transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+        .left-column.collapsed { width: 90px; }
+        
+        .brand-icon { display: flex; justify-content: center; align-items: center; width: 100%; height: 140px; background: transparent; padding-top: 1rem; }
+        .brand-icon img { width: 100%; max-width: 320px; height: auto; object-fit: contain; transition: max-width 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+        .left-column.collapsed .brand-icon img { max-width: 60px; }
+
+        .sidebar { border-radius: 30px; display: flex; flex-direction: column; align-items: flex-start; padding: 1.5rem 1rem; gap: 1rem; flex: 1; overflow-y: auto; margin: 0 auto; width: 100%; }
+        .sidebar.collapsed { align-items: center; padding: 1.5rem 0.5rem; }
+        .sidebar::-webkit-scrollbar { display: none; }
+        .toggle-btn { width: 100%; display: flex; justify-content: flex-end; padding-right: 0.5rem; margin-bottom: 1rem; color: white; cursor: pointer; transition: 0.3s; }
+        .sidebar.collapsed .toggle-btn { justify-content: center; padding-right: 0; }
+        .nav-menu { display: flex; flex-direction: column; gap: 1rem; width: 100%; align-items: center; }
+        .nav-item { width: 100%; height: 52px; display: flex; align-items: center; justify-content: flex-start; padding: 0 1rem; gap: 1rem; border-radius: 18px; color: rgba(255, 255, 255, 0.9); cursor: pointer; transition: all 0.3s; }
+        .sidebar.collapsed .nav-item { width: 52px; justify-content: center; padding: 0; }
+        .nav-label { white-space: nowrap; font-weight: 500; font-size: 0.95rem; transition: opacity 0.2s; }
+        .sidebar.collapsed .nav-label { display: none; opacity: 0; }
+        .nav-item:hover { background: rgba(255, 255, 255, 0.3); box-shadow: inset 0 0 15px rgba(255,255,255,0.4); transform: translateX(5px);}
+        .sidebar.collapsed .nav-item:hover { transform: scale(1.1) translateX(0); }
+        .nav-item.active { background: white; color: var(--primary-solid); box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1); transform: scale(1.03); }
+
+        .sidebar-accordion { width: 100%; margin-bottom: 0.5rem; }
+        .sidebar-accordion-header { display: flex; align-items: center; justify-content: space-between; padding: 0.8rem 1rem; color: rgba(255,255,255,0.9); cursor: pointer; border-radius: 12px; transition: 0.3s; font-weight: 600; font-size: 0.95rem; }
+        .sidebar-accordion-header:hover { background: rgba(255, 255, 255, 0.2); }
+        .sidebar-accordion-content { display: flex; flex-direction: column; gap: 0.5rem; max-height: 1000px; overflow: hidden; transition: max-height 0.3s ease-in-out; }
+        .sidebar-accordion.closed .sidebar-accordion-content { max-height: 0; }
+        .sidebar-accordion.closed .sidebar-accordion-header .arrow { transform: rotate(-90deg); }
+        .sidebar.collapsed .sidebar-accordion-header { display: none; }
+        .sidebar.collapsed .sidebar-accordion-content { max-height: none !important; margin-bottom: 0.5rem; }
+
+        .main-content { flex: 1; display: flex; flex-direction: column; overflow-y: auto; padding-right: 1rem; padding-top: 1rem; }
+        .main-content::-webkit-scrollbar { display: none; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
+        .header-title small { color: var(--text-muted); font-weight: 500; font-size: 0.85rem; }
+        .header-title h1 { font-size: 1.8rem; font-weight: 700; color: var(--text-heading); margin-top: 0.1rem; }
+        .header-actions { display: flex; align-items: center; gap: 1.5rem; }
+        .search-bar { background: rgba(255,255,255,0.9); border: 1px solid white; border-radius: 20px; padding: 0.8rem 1.2rem; display: flex; align-items: center; gap: 0.5rem; width: 250px; box-shadow: inset 0 2px 5px rgba(0,0,0,0.03);}
+        .search-bar input { border: none; background: transparent; outline: none; width: 100%; font-family: inherit; color: var(--text-main); font-size: 0.9rem; }
+        .search-bar .material-symbols-rounded { color: var(--text-muted); font-size: 1.2rem; }
+        .user-profile img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1); border: 2px solid white; cursor: pointer; }
+
+        .panel { display: none; animation: fadeIn 0.4s ease forwards; flex-direction: column; gap: 2rem; }
+        .panel.active { display: flex; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+        .form-panel { background: rgba(61, 172, 184, 0.05); backdrop-filter: blur(10px); border: 2px solid rgba(255, 255, 255, 0.9); border-radius: 30px; padding: 2.5rem; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04), inset 0 0 30px rgba(255, 255, 255, 0.7); }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+        .form-group.full { grid-column: 1 / -1; }
+        .form-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.5rem; color: var(--text-heading); text-transform: uppercase;}
+        .form-group input, .form-group select { width: 100%; padding: 0.9rem 1.2rem; background: #ffffff; border: 1px solid rgba(61, 172, 184, 0.2); border-radius: 12px; outline: none; transition: 0.3s; color: var(--text-main); font-family: inherit; box-shadow: inset 0 2px 4px rgba(0,0,0,0.02); }
+        .form-group input:focus, .form-group select:focus { border-color: var(--primary-solid); box-shadow: 0 0 0 4px rgba(61, 172, 184, 0.2), inset 0 2px 4px rgba(0,0,0,0.02); }
+        .form-group input[readonly] { background: #e2e8f0; color: #64748b; cursor: not-allowed; border-color: #cbd5e1; font-weight: 600;}
+        .btn-submit { padding: 1rem 2rem; border-radius: 16px; font-weight: 600; cursor: pointer; transition: 0.3s; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; border: none; }
+        .btn-submit:hover:not(:disabled) { transform: translateY(-3px); box-shadow: 0 15px 35px rgba(61, 172, 184, 0.4), inset 0 0 30px rgba(255, 255, 255, 0.7); }
+        .btn-submit:disabled { opacity: 0.7; cursor: not-allowed; }
+
+        #toast-container { position: fixed; bottom: 30px; right: 30px; display: flex; flex-direction: column; gap: 12px; z-index: 9999; }
+        .toast { padding: 1.2rem 1.5rem; border-radius: 16px; display: flex; align-items: center; gap: 15px; color: var(--text-heading); font-weight: 600; font-family: 'Outfit', sans-serif; animation: slideInToast 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards; min-width: 320px; background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.7) 100%); backdrop-filter: blur(20px); border-top: 2px solid rgba(255, 255, 255, 1); border-left: 2px solid rgba(255, 255, 255, 1); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15), inset 0 0 20px rgba(255, 255, 255, 0.8); }
+        @keyframes slideInToast { from { transform: translateX(120%) scale(0.9); opacity: 0; } to { transform: translateX(0) scale(1); opacity: 1; } }
+        @keyframes fadeOutToast { from { transform: translateX(0) scale(1); opacity: 1; } to { transform: translateX(120%) scale(0.9); opacity: 0; } }
+
+        .dashboard-top-grid { display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: auto auto; gap: 1.5rem; margin-bottom: 0.5rem; }
+        .card-overview { border-radius: 30px; padding: 2rem; grid-column: 1; grid-row: 1 / span 2; display: flex; flex-direction: column; justify-content: space-between; min-height: 290px; }
+        .overview-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; }
+        .overview-header h3 { font-size: 1.2rem; font-weight: 500; }
+        .badge-filter { background: rgba(255, 255, 255, 0.25); border: 1.5px solid rgba(255,255,255,0.6); padding: 0.4rem 1rem; border-radius: 20px; font-size: 0.8rem; display: flex; align-items: center; gap: 0.3rem; cursor: pointer; }
+        .overview-stats { display: flex; justify-content: space-between; align-items: flex-end; position: relative; z-index: 10; }
+        .stat-item h4 { font-size: 0.75rem; font-weight: 400; opacity: 0.9; margin-bottom: 0.2rem; }
+        .stat-item h2 { font-size: 1.8rem; font-weight: 700; text-shadow: 0 2px 5px rgba(0,0,0,0.15);} 
+        .card-secondary { border-radius: 24px; padding: 1.5rem; display: flex; align-items: center; gap: 1rem; cursor: pointer; transition: transform 0.3s; }
+        .icon-box-translucent { width: 48px; height: 48px; background: rgba(255, 255, 255, 0.3); border: 1.5px solid rgba(255,255,255,0.7); border-radius: 16px; display: flex; justify-content: center; align-items: center; }
+        .card-accent { border-radius: 24px; padding: 1.5rem; display: flex; flex-direction: column; justify-content: space-between; height: 100%; transition: transform 0.3s;}
+        .bottom-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 1rem; }
+        .info-card { border-radius: 24px; padding: 1.5rem 1.5rem 1.2rem; display: flex; flex-direction: column; align-items: center; text-align: center; transition: transform 0.3s; position: relative; }
+        .icon-box-primary { width: 58px; height: 58px; border-radius: 18px; display: flex; justify-content: center; align-items: center; margin-top: -36px; margin-bottom: 1rem; }
+        .icon-box-primary .material-symbols-rounded { font-size: 1.8rem; }
+        .info-card h3 { font-size: 1.05rem; font-weight: 600; color: var(--text-heading); margin-bottom: 0.2rem; }
+        .info-card p.sub { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1.5rem; }
+        .progress-bar-container { width: 100%; margin-bottom: 1rem; }
+        .progress-header { display: flex; justify-content: space-between; font-size: 0.75rem; font-weight: 600; margin-bottom: 0.6rem; color: var(--text-heading);}
+        .progress-bar { width: 100%; height: 8px; background: rgba(0,0,0,0.08); border-radius: 4px; overflow: hidden; box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);} 
+        .progress-fill { height: 100%; border-radius: 4px; }
+        .fill-green { background: var(--success); width: 45%; }
+        .fill-orange { background: var(--warning); width: 13%; }
+        .fill-pink { background: var(--primary-solid); width: 90%; }
+        .card-footer-flex { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-top: auto; }
+        .badge-status { font-size: 0.75rem; font-weight: 700; padding: 0.3rem 0.8rem; border-radius: 20px; border: 1.5px solid rgba(255,255,255,0.8); }
+        .badge-pink { color: var(--primary-dark); background: rgba(61, 172, 184, 0.2); }
+
+        .ronda-top-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem; }
+        .accordion-container { display: flex; flex-direction: column; gap: 1rem; }
+        .accordion-item { border-radius: 16px; overflow: hidden; margin-bottom: 0.5rem; border: 1px solid rgba(255,255,255,0.8); box-shadow: 0 4px 15px rgba(0,0,0,0.02);} 
+        .accordion-header { padding: 1.2rem 1.5rem; background: rgba(255,255,255,0.8); cursor: pointer; display: flex; justify-content: space-between; font-weight: 600; color: var(--text-heading); border-bottom: 1px solid rgba(61, 172, 184, 0.1);} 
+        .accordion-content { display: none; padding: 1.5rem; background: rgba(255,255,255,0.4); } 
+        .accordion-content.active { display: block; animation: fadeIn 0.3s ease;} 
+        .status-toggle-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1.5rem; } 
+        .btn-status { padding: 0.8rem; border: 1px solid rgba(61, 172, 184, 0.2); background: white; border-radius: 12px; font-weight: 600; color: var(--text-muted); cursor: pointer; text-align: center; transition: 0.2s;} 
+        .btn-status.active { transform: scale(1.02); } 
+        .btn-status.na.active { background: var(--text-muted); color: white; border-color: var(--text-muted); } 
+        .btn-status.conforme.active { background: var(--success); color: white; border-color: var(--success); } 
+        .btn-status.nao-conforme.active { background: var(--danger); color: white; border-color: var(--danger); } 
+        .nc-box { display: none; background: rgba(239, 68, 68, 0.05); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 16px; padding: 1.5rem; margin-bottom: 1.5rem;} 
+        .nc-box.active { display: block; animation: fadeIn 0.3s ease;} 
+        .nc-section-title { color: var(--danger); font-size: 0.85rem; font-weight: 700; margin-bottom: 1rem; text-transform: uppercase; } 
+        .checkbox-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1.5rem; } 
+        .checkbox-item { display: flex; align-items: center; gap: 0.5rem; background: white; padding: 0.8rem 1rem; border: 1px solid rgba(239, 68, 68, 0.2); border-radius: 12px; cursor: pointer; font-size: 0.9rem; } 
+        .checkbox-item input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--danger); }
+
+        .sub-tabs { display: flex; gap: 1rem; border-bottom: 3px solid rgba(61, 172, 184, 0.15); margin-bottom: 1.5rem; overflow-x: auto; padding-bottom: 0.5rem;}
+        .sub-tab { padding: 0.8rem 1.5rem; font-weight: 600; color: var(--text-muted); cursor: pointer; border-bottom: 4px solid transparent; margin-bottom: -3px; transition: 0.3s; white-space: nowrap;}
+        .sub-tab.active { color: var(--primary-solid); border-bottom-color: var(--primary-solid); }
+        .sub-panel { display: none; animation: fadeIn 0.3s ease; }
+        .sub-panel.active { display: block; }
+
+        .estoque-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+        .estoque-table { width: 100%; border-collapse: separate; border-spacing: 0 0.6rem; }
+        .estoque-table th { padding: 1rem; text-align: left; font-weight: 600; color: var(--text-muted); font-size: 0.85rem; text-transform: uppercase; border-bottom: 1px solid rgba(61, 172, 184, 0.1); }
+        .estoque-table td { padding: 1.2rem 1rem; color: var(--text-heading); font-size: 0.95rem; font-weight: 500; background: rgba(255,255,255,0.7); border-top: 1px solid rgba(255,255,255,0.5);} 
+        .estoque-table tr td:first-child { border-top-left-radius: 14px; border-bottom-left-radius: 14px; }
+        .estoque-table tr td:last-child { border-top-right-radius: 14px; border-bottom-right-radius: 14px; }
+        .upload-area { border: 2.5px dashed rgba(61, 172, 184, 0.5); padding: 3.5rem; border-radius: 24px; text-align: center; color: var(--text-muted); cursor: pointer; transition: 0.2s; display: flex; flex-direction: column; align-items: center; gap: 1rem; background: rgba(255,255,255,0.6); }
+        .upload-area:hover { border-color: var(--primary-solid); background: rgba(255,255,255,0.9); }
+
+        .config-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+        .config-section { background: rgba(255,255,255,0.5); border-radius: 24px; padding: 1.5rem; border: 1px solid rgba(255,255,255,0.8); box-shadow: 0 4px 15px rgba(0,0,0,0.02);} 
+        .config-section.full { grid-column: 1 / -1; }
+        .config-section h3 { font-size: 1.1rem; color: var(--primary-dark); margin-bottom: 1rem; border-bottom: 2px solid rgba(61, 172, 184, 0.2); padding-bottom: 0.5rem;}
+        .config-input-group { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+        .config-input-group input { flex: 1; padding: 0.8rem; border-radius: 12px; border: 1px solid rgba(61, 172, 184, 0.3); outline: none; font-family: inherit; background: white;}
+        .config-input-group button { background: var(--primary-solid); color: white; border: none; border-radius: 12px; padding: 0 1rem; cursor: pointer; transition: 0.2s; font-weight: 600;}
+        .config-list { display: flex; flex-wrap: wrap; gap: 0.5rem; max-height: 300px; overflow-y: auto; align-content: flex-start;}
+        .config-chip { background: white; border: 1px solid rgba(61, 172, 184, 0.3); padding: 0.4rem 0.8rem; border-radius: 20px; font-size: 0.85rem; font-weight: 500; display: flex; align-items: center; gap: 0.5rem; color: var(--text-heading); box-shadow: 0 2px 5px rgba(0,0,0,0.02);} 
+        .config-chip span { font-size: 1rem; color: var(--danger); cursor: pointer; padding: 0.1rem; border-radius: 50%; transition: 0.2s;}
+
+        .right-panel { width: 320px; display: flex; flex-direction: column; gap: 1.5rem; padding-top: 1rem; overflow-y: hidden; }
+        .section-header { display: flex; justify-content: space-between; align-items: center; }
+        .section-header h2 { font-size: 1.1rem; color: var(--text-heading); display: flex; align-items: center; gap: 0.5rem; font-weight: 600; }
+        .tabs { display: flex; background: rgba(255,255,255,0.6); border-radius: 20px; padding: 0.3rem; margin-bottom: 0.5rem; box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);} 
+        .tab { flex: 1; text-align: center; padding: 0.6rem; border-radius: 16px; font-size: 0.8rem; font-weight: 600; cursor: pointer; color: var(--text-muted); }
+        .chat-feed { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 1rem; padding-right: 0.5rem; }
+        .chat-feed::-webkit-scrollbar { width: 4px; }
+        .chat-feed::-webkit-scrollbar-thumb { background: rgba(61, 172, 184, 0.3); border-radius: 4px; }
+        .list-item { display: flex; align-items: flex-end; gap: 0.8rem; }
+        .list-item.chat-left { flex-direction: row-reverse; }
+        .list-item img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08); }
+        .list-item-info { background: white; padding: 0.8rem 1rem; border-radius: 18px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05); max-width: 240px; position: relative;}
+        .list-item:not(.chat-left) .list-item-info { border-bottom-left-radius: 2px; }
+        .list-item.chat-left .list-item-info { border-bottom-right-radius: 2px; background: linear-gradient(135deg, var(--primary-solid), var(--primary-light)); color: white; }
+        .list-item-info h4 { font-size: 0.8rem; margin-bottom: 0.2rem; font-weight: 600; }
+        .list-item-info p { font-size: 0.85rem; color: var(--text-main); line-height: 1.3;} 
+        .list-item.chat-left .list-item-info p { color: white; }
+        .chat-input-box { display: flex; align-items: center; gap: 0.5rem; background: white; padding: 0.5rem; border-radius: 24px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); border: 1px solid rgba(61,172,184,0.2);} 
+        .chat-input-box input { flex: 1; border: none; outline: none; padding: 0.5rem 0.8rem; font-family: inherit; font-size: 0.9rem; background: transparent; } 
+        .chat-input-box button { background: var(--primary-solid); color: white; border: none; width: 36px; height: 36px; border-radius: 50%; display: flex; justify-content: center; align-items: center; cursor: pointer; transition: 0.2s; }
+
+        /* Estilos para o novo módulo de Limpeza */
+        .leito-row { background: rgba(255, 255, 255, 0.6); border: 1px solid rgba(61, 172, 184, 0.15); border-radius: 16px; padding: 1.2rem; margin-bottom: 1rem; }
+        .leito-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; font-weight: 600; color: var(--text-heading); font-size: 1.05rem; }
+        .leito-content { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+        .leito-time-group { display: flex; gap: 0.5rem; align-items: flex-end; }
+        .leito-time-group input { flex: 1; }
+        .leito-time-group button { padding: 0.5rem 0.8rem; }
+
+        .avaliacao-group { display: flex; gap: 1rem; margin: 1.5rem 0; align-items: center; }
+        .avaliacao-title { font-weight: 600; color: var(--text-heading); font-size: 0.95rem; }
+        .emoji-btn { width: 50px; height: 50px; border: 2px solid rgba(61, 172, 184, 0.3); border-radius: 12px; background: white; cursor: pointer; font-size: 1.8rem; display: flex; align-items: center; justify-content: center; transition: all 0.3s; }
+        .emoji-btn:hover { transform: scale(1.1); }
+        .emoji-btn.selected { border-color: var(--primary-solid); box-shadow: 0 0 15px rgba(61, 172, 184, 0.4); transform: scale(1.15); }
+
+        .limpeza-checklist { background: rgba(61, 172, 184, 0.05); border: 2px solid rgba(61, 172, 184, 0.2); border-radius: 20px; padding: 1.5rem; margin-top: 1.5rem; }
+        .checklist-title { font-size: 1.2rem; font-weight: 700; color: var(--primary-solid); margin-bottom: 1.2rem; }
+        .checklist-table { width: 100%; border-collapse: collapse; }
+        .checklist-table th { background: rgba(61, 172, 184, 0.15); padding: 0.8rem; text-align: center; font-weight: 600; color: var(--primary-dark); font-size: 0.85rem; border: 1px solid rgba(61, 172, 184, 0.3); }
+        .checklist-table th:first-child { text-align: left; }
+        .checklist-table td { padding: 1rem; border: 1px solid rgba(61, 172, 184, 0.2); text-align: center; }
+        .checklist-table td:first-child { text-align: left; font-weight: 600; color: var(--text-heading); background: rgba(255, 255, 255, 0.5); }
+        .checklist-table input[type="checkbox"] { width: 20px; height: 20px; cursor: pointer; accent-color: var(--primary-solid); }
+
+        @media (max-width: 768px) {
+            body { padding: 0; background-color: var(--bg-body); }
+            .app-container { border-radius: 0; height: 100vh; flex-direction: column; gap: 0; }
+            .left-column { width: 100%; height: auto; flex-direction: row; padding: 1rem; justify-content: space-between; border-radius: 0; background: var(--bg-body); }
+            .left-column.collapsed { width: 100%; }
+            .brand-icon { width: auto; height: 50px; margin: 0; justify-content: flex-start; padding: 0;}
+            .brand-icon img { max-width: 140px; }
+            .left-column.collapsed .brand-icon img { max-width: 140px; }
+            .sidebar { width: auto; flex-direction: row; padding: 0.5rem; border-radius: 20px; gap: 0.3rem; border: none; backdrop-filter: none; background: transparent; box-shadow: none;}
+            .sidebar.collapsed { width: auto; padding: 0.5rem; }
+            .toggle-btn { display: none; } 
+            .nav-item { width: 42px; height: 42px; padding: 0; justify-content: center; border-radius: 12px; color: var(--primary-dark); }
+            .nav-label { display: none; }
+            .nav-item.active { background: white; color: var(--primary-solid); }
+            .app-content-wrapper { border-radius: 30px 30px 0 0; margin-top: -15px; padding: 1.5rem 1rem; flex-direction: column; overflow-y: auto; height: auto; flex: 1; border: none; }
+            .right-panel { display: none !important; }
+            .dashboard-top-grid, .bottom-grid, .ronda-top-grid, .form-grid, .status-toggle-group, .checkbox-grid, .config-grid { grid-template-columns: 1fr; gap: 1rem; }
+            .estoque-table thead { display: none; }
+            .estoque-table, .estoque-table tbody, .estoque-table tr, .estoque-table td { display: block; width: 100%; }
+            .estoque-table tr { margin-bottom: 1rem; border: 1px solid rgba(61, 172, 184, 0.2); border-radius: 16px; padding: 1rem; background: rgba(255,255,255,0.9); }
+            .estoque-table td { border: none; padding: 0.5rem 0; display: flex; justify-content: space-between; align-items: center; background: transparent; }
+            .estoque-table td::before { content: attr(data-label); font-weight: 600; color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase; }
+            #toast-container { bottom: 20px; right: 20px; left: 20px; }
+            .toast { min-width: 0; width: 100%; padding: 1rem; gap: 10px; }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <div class="left-column" id="left-column">
+            <div class="brand-icon">
+                <img src="https://lh3.googleusercontent.com/d/1q-dIR75DqzjBzb6mWcuNyXieeheOJ2RL" alt="Sistema Aura" onerror="this.onerror=null; this.src='';">
+            </div>
+
+            <aside class="sidebar liquid-glass" id="main-sidebar">
+                <div class="toggle-btn" onclick="toggleSidebar()" title="Recolher Menu"><span class="material-symbols-rounded" id="sidebar-icon">menu_open</span></div>
+                <nav class="nav-menu">
+                    <div class="sidebar-accordion">
+                        <div class="sidebar-accordion-header" onclick="this.parentElement.classList.toggle('closed')">
+                            <span><span class="material-symbols-rounded" style="vertical-align: middle; margin-right: 0.5rem; font-size: 1.2rem;">cleaning_services</span> Limpeza e Conservação</span>
+                            <span class="material-symbols-rounded arrow" style="font-size: 1.2rem; transition: 0.3s;">expand_more</span>
+                        </div>
+                        <div class="sidebar-accordion-content">
+                            <div class="nav-item active" onclick="switchPanel('dashboard', this); document.getElementById('page-title').textContent='Dashboard Central';" title="Dashboard Central"><span class="material-symbols-rounded">space_dashboard</span><span class="nav-label">Dashboard</span></div>
+                            <div class="nav-item" onclick="switchPanel('registros', this); document.getElementById('page-title').textContent='Serviço de Limpeza';" title="Serviço de Limpeza"><span class="material-symbols-rounded">sanitizer</span><span class="nav-label">Serviço de Limpeza</span></div>
+                            <div class="nav-item" onclick="switchPanel('inspecao', this); document.getElementById('page-title').textContent='Atividades / Rondas';" title="Atividades / Rondas"><span class="material-symbols-rounded">fact_check</span><span class="nav-label">Rondas</span></div>
+                            <div class="nav-item" onclick="switchPanel('estoque', this); document.getElementById('page-title').textContent='Estoque de Materiais';" title="Estoque de Materiais"><span class="material-symbols-rounded">inventory_2</span><span class="nav-label">Estoque</span></div>
+                            <div class="nav-item" onclick="switchPanel('mapa', this); document.getElementById('page-title').textContent='Giro de Leitos';" title="Giro de Leitos"><span class="material-symbols-rounded">bed</span><span class="nav-label">Giro de Leitos</span></div>
+                        </div>
+                    </div>
+                    
+                    <div class="sidebar-accordion closed">
+                        <div class="sidebar-accordion-header" onclick="this.parentElement.classList.toggle('closed')">
+                            <span><span class="material-symbols-rounded" style="vertical-align: middle; margin-right: 0.5rem; font-size: 1.2rem;">local_laundry_service</span> Rouparia</span>
+                            <span class="material-symbols-rounded arrow" style="font-size: 1.2rem; transition: 0.3s;">expand_more</span>
+                        </div>
+                        <div class="sidebar-accordion-content">
+                            <div class="nav-item" onclick="switchPanel('roup-entregas', this); document.getElementById('page-title').textContent='Entregas ao Paciente';" title="Entregas ao Paciente"><span class="material-symbols-rounded">checkroom</span><span class="nav-label">Entregas</span></div>
+                            <div class="nav-item" onclick="switchPanel('roup-solicitacoes', this); document.getElementById('page-title').textContent='Solicitações Extras';" title="Solicitações Extras"><span class="material-symbols-rounded">add_circle</span><span class="nav-label">Solicitações Extras</span></div>
+                            <div class="nav-item" onclick="switchPanel('roup-coletas', this); document.getElementById('page-title').textContent='Coletas de Enxoval';" title="Coletas"><span class="material-symbols-rounded">shopping_cart</span><span class="nav-label">Coletas</span></div>
+                        </div>
+                    </div>
+                </nav>
+                <div class="nav-item" style="margin-top: auto; margin-bottom: 0.5rem;" title="Sair do Sistema"><span class="material-symbols-rounded">logout</span><span class="nav-label">Sair</span></div>
+            </aside>
+        </div>
+
+        <div class="app-content-wrapper">
+            <main class="main-content">
+                <div class="header">
+                    <div class="header-title"><small>Gestão Aura</small><h1 id="page-title">Dashboard Central</h1></div>
+                    <div class="header-actions">
+                        <div class="search-bar"><span class="material-symbols-rounded">search</span><input id="global-search" name="global-search" type="text" placeholder="Pesquisar setor, leito..."></div>
+                        <div class="user-profile"><img src="https://ui-avatars.com/api/?name=User&background=3dacb8&color=ffffff" alt="Perfil" title="A carregar..."></div>
+                    </div>
+                </div>
+
+                <div id="dashboard" class="panel active">
+                    <div class="dashboard-top-grid">
+                        <div class="card-overview liquid-glass">
+                            <div class="overview-header"><h2>Acompanhamento</h2><div class="badge-filter">Mensal <span class="material-symbols-rounded" style="font-size: 1rem;">expand_more</span></div></div>
+                            <div class="chart-placeholder"><div class="chart-tooltip">9.178<span>Rondas</span></div></div>
+                            <div class="overview-stats">
+                                <div class="stat-item" style="text-align: left;"><h3>Horas Totais</h3><h2>748 Hr</h2><small>Novembro</small></div>
+                                <div class="stat-item"><h3>Registros</h3><h2>9.178 Rt</h2><small>Novembro</small></div>
+                                <div class="stat-item" style="text-align: right;"><h3>Meta SLA</h3><h2>9.200 Rt</h2><small>Novembre</small></div>
+                            </div>
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                            <div class="card-secondary liquid-glass-dark">
+                                <div class="icon-box-translucent"><span class="material-symbols-rounded">verified</span></div>
+                                <div><h3 style="font-size: 1.05rem; font-weight: 500;">Conformidade</h3><p style="font-size: 0.8rem; opacity: 0.8;">Auditoria diária</p></div>
+                            </div>
+                            <div class="card-accent liquid-glass-pink">
+                                <div class="card-accent-header"><div class="icon-box-translucent"><span class="material-symbols-rounded">bed</span></div><h3>Tempo de Setup</h3></div>
+                                <div class="card-accent-bottom">
+                                    <div><p>Média Liberação</p><h2>24 min</h2><p>Setembro</p></div>
+                                    <div class="circle-button-white"><span class="material-symbols-rounded" style="font-size: 1.2rem;">arrow_forward_ios</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bottom-grid">
+                        <div class="info-card liquid-glass-white">
+                            <div class="icon-box-primary liquid-glass"><span class="material-symbols-rounded">cleaning_services</span></div>
+                            <h3>Manutenção Terminal</h3><p class="sub">36 setores / semana</p>
+                            <div class="progress-bar-container"><div class="progress-header"><span>Progresso</span><span>45%</span></div><div class="progress-bar"><div class="progress-fill fill-green"></div></div></div>
+                            <div class="card-footer-flex"><span>17 / 36</span><div class="badge-status badge-pink">2 dias rest.</div></div>
+                        </div>
+                        <div class="info-card liquid-glass-white">
+                            <div class="icon-box-primary liquid-glass"><span class="material-symbols-rounded">groups_2</span></div>
+                            <h3>Ronda Concorrente</h3><p class="sub">12 UTIs / mês</p>
+                            <div class="progress-bar-container"><div class="progress-header"><span>Progresso</span><span>13%</span></div><div class="progress-bar"><div class="progress-fill fill-orange"></div></div></div>
+                            <div class="card-footer-flex"><span>2 / 12</span><div class="badge-status badge-pink">17 dias rest.</div></div>
+                        </div>
+                        <div class="info-card liquid-glass-white">
+                            <div class="icon-box-primary liquid-glass"><span class="material-symbols-rounded">inventory</span></div>
+                            <h3>Abastecimento Carts</h3><p class="sub">3600 insumos / semana</p>
+                            <div class="progress-bar-container"><div class="progress-header"><span>Progresso</span><span>90%</span></div><div class="progress-bar"><div class="progress-fill fill-pink"></div></div></div>
+                            <div class="card-footer-flex"><span>3200/ 3600</span><div class="badge-status badge-pink">3 dias rest.</div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="registros" class="panel">
+                <div class="form-panel" id="reg-form-panel">
+                        <div class="sub-tabs">
+                            <div class="sub-tab active" onclick="switchSubTab('reg-lancamento', this)">Novo Registro</div>
+                            <div class="sub-tab admin-tab" style="display:none;" onclick="switchSubTab('reg-config', this)">Configurar Listas <span class="material-symbols-rounded" style="font-size: 1rem; vertical-align: middle;">lock</span></div>
+                        </div>
+
+                        <div id="reg-lancamento" class="sub-panel active">
+                            <div class="form-grid" style="margin-bottom: 1.5rem;">
+                                <div class="form-group"><label>Data da Limpeza</label><input type="date" id="reg-data" required></div>
+                                <div class="form-group"><label>Setor / Local</label><select id="reg-setor" onchange="renderLeitosLimpeza()" required><option value="">Carregando setores...</option></select></div>
+                            </div>
+
+                            <div id="leitos-container"></div>
+
+                            <div class="form-group full">
+                                <label>Avaliação do Serviço</label>
+                                <div class="avaliacao-group">
+                                    <span class="avaliacao-title">Como foi este serviço?</span>
+                                    <button type="button" class="emoji-btn" data-rating="bom" onclick="setAvaliacao(this, 'bom')">👍</button>
+                                    <button type="button" class="emoji-btn" data-rating="regular" onclick="setAvaliacao(this, 'regular')">👌</button>
+                                    <button type="button" class="emoji-btn" data-rating="insuficiente" onclick="setAvaliacao(this, 'insuficiente')">👎</button>
+                                    <input type="hidden" id="reg-avaliacao" value="">
+                                </div>
+                            </div>
+
+                            <div class="limpeza-checklist">
+                                <div class="checklist-title">Áreas de Limpeza - Tipo / Confirmação</div>
+                                <table class="checklist-table">
+                                    <thead id="checklist-table-head">
+                                        <tr>
+                                            <th>Área</th>
+                                            <th>Limpeza Concorrente</th>
+                                            <th>Limpeza de Manutenção</th>
+                                            <th>Limpeza Terminal</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="checklist-table-body">
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="form-group full" style="margin-top: 2rem;">
+                                <button type="button" id="btn-salvar-reg" class="btn-submit liquid-glass" style="width: 100%;" onclick="enviarRegistroLimpezaNovo()"><span class="material-symbols-rounded">save</span> Gravar Registro</button>
+                            </div>
+                        </div>
+
+                        <div id="reg-config" class="sub-panel">
+                            <div class="config-grid">
+                                <div class="config-section full" style="border-color: var(--primary-light); background: rgba(61, 172, 184, 0.05);">
+                                    <h3 style="color: var(--primary-solid);">Gerenciar Setores</h3>
+                                    <div class="config-input-group"><input type="text" id="novo-setor" placeholder="Novo setor..."><button onclick="addConfigItem('setores', 'novo-setor')"><span class="material-symbols-rounded">add</span></button></div>
+                                    <div class="config-list" id="list-setores"></div>
+                                </div>
+                                
+                                <div class="config-section full" style="border-color: var(--primary-light); background: rgba(61, 172, 184, 0.05);">
+                                    <h3 style="color: var(--primary-solid);">Vincular Leitos ao Setor</h3>
+                                    <div class="config-input-group">
+                                        <select id="config-limpeza-setor-select" style="flex: 1; padding: 0.8rem; border-radius: 12px; border: 1px solid rgba(61, 172, 184, 0.3); outline: none; background: white;" onchange="renderLeitosConfigLimpeza()"></select>
+                                        <input type="text" id="novo-leito-limpeza" placeholder="Novo leito..." style="flex: 2;">
+                                        <button onclick="addLeitoLimpezaConfig()"><span class="material-symbols-rounded">add</span> Vincular Leito</button>
+                                    </div>
+                                    <div class="config-list" id="list-leitos-limpeza"></div>
+                                </div>
+
+                                <div class="config-section full" style="border-color: var(--primary-light); background: rgba(61, 172, 184, 0.05);">
+                                    <h3 style="color: var(--primary-solid);">Vincular Áreas ao Setor (Checklist)</h3>
+                                    <div class="config-input-group">
+                                        <select id="config-areas-limpeza-setor" style="flex: 1; padding: 0.8rem; border-radius: 12px; border: 1px solid rgba(61, 172, 184, 0.3); outline: none; background: white;" onchange="renderAreasLimpezaConfig()"></select>
+                                        <input type="text" id="novo-area-limpeza" placeholder="Nova área..." style="flex: 2;">
+                                        <button onclick="addAreaLimpezaConfig()"><span class="material-symbols-rounded">add</span> Vincular Área</button>
+                                    </div>
+                                    <div class="config-list" id="list-areas-limpeza"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="inspecao" class="panel">
+                    <div class="form-panel" style="padding: 0; background: transparent; border: none; box-shadow: none;">
+                        <div class="sub-tabs" style="margin-bottom: 2rem;">
+                            <div class="sub-tab active" onclick="switchSubTab('ronda-administrativa', this)">Nova Ronda Administrativa</div>
+                            <div class="sub-tab" onclick="switchSubTab('ronda-tecnica', this)">Nova Ronda Técnica</div>
+                            <div class="sub-tab admin-tab" style="display:none;" onclick="switchSubTab('ronda-config', this)">Configurar Rondas Administrativas <span class="material-symbols-rounded" style="font-size: 1rem; vertical-align: middle;">lock</span></div>
+                        </div>
+                        <div id="ronda-administrativa" class="sub-panel active">
+                            <div class="form-panel" style="margin-bottom: 2rem;">
+                                <div class="ronda-top-grid" style="margin-bottom: 0;">
+                                    <div class="form-group"><label>AUDITOR RESPONSÁVEL</label><select id="auditor-select"><option value="">Carregando auditores...</option></select></div>
+                                    <div class="form-group"><label>ÁREA A SER INSPECIONADA</label><select id="area-select" onchange="renderRondaLocais()"><option value="">Selecione a Área...</option></select></div>
+                                </div>
+                            </div>
+                            <div class="accordion-container" id="ronda-accordion-container"></div>
+                            <div class="form-group full" style="margin-top: 2rem;">
+                                <button id="btn-salvar-ronda" class="btn-submit liquid-glass" style="width: 100%; justify-content: center; padding: 1.5rem;" onclick="enviarRegistroRondas()"><span class="material-symbols-rounded" style="font-size: 1.5rem;">check_circle</span> CONCLUIR RONDA</button>
+                            </div>
+                        </div>
+                        <div id="ronda-tecnica" class="sub-panel">
+                            <div class="form-panel" style="margin-bottom: 2rem;">
+                                <div class="ronda-top-grid" style="margin-bottom: 0;">
+                                    <div class="form-group"><label>DATA DA RONDA</label><input type="date" id="ronda-tecnica-data"></div>
+                                    <div class="form-group"><label>SETOR</label><select id="ronda-tecnica-setor"><option value="">Selecione o Setor...</option></select></div>
+                                    <div class="form-group"><label>LEITO</label><select id="ronda-tecnica-leito"><option value="">Selecione o Leito...</option></select></div>
+                                </div>
+                            </div>
+                            <div class="form-panel">
+                                <h3 style="margin-bottom: 1.5rem; color: var(--text-heading); font-size: 1.2rem;">Checklist de Avaliação Técnica</h3>
+                                <div class="checklist-table-container">
+                                    <table class="checklist-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Item de Avaliação</th>
+                                                <th>Conforme</th>
+                                                <th>Não Conforme</th>
+                                                <th>Observações</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>Tempo</td>
+                                                <td><input type="radio" name="tempo" value="conforme"></td>
+                                                <td><input type="radio" name="tempo" value="nao-conforme"></td>
+                                                <td><input type="text" placeholder="Observações..." style="width: 100%; padding: 0.5rem; border-radius: 8px; border: 1px solid rgba(61, 172, 184, 0.2);"></td>
+                                            </tr>
+                                            <tr>
+                                                <td>Técnica</td>
+                                                <td><input type="radio" name="tecnica" value="conforme"></td>
+                                                <td><input type="radio" name="tecnica" value="nao-conforme"></td>
+                                                <td><input type="text" placeholder="Observações..." style="width: 100%; padding: 0.5rem; border-radius: 8px; border: 1px solid rgba(61, 172, 184, 0.2);"></td>
+                                            </tr>
+                                            <tr>
+                                                <td>Paramentação</td>
+                                                <td><input type="radio" name="paramentacao" value="conforme"></td>
+                                                <td><input type="radio" name="paramentacao" value="nao-conforme"></td>
+                                                <td><input type="text" placeholder="Observações..." style="width: 100%; padding: 0.5rem; border-radius: 8px; border: 1px solid rgba(61, 172, 184, 0.2);"></td>
+                                            </tr>
+                                            <tr>
+                                                <td>Organização e Limpeza do Carrinho de Suporte</td>
+                                                <td><input type="radio" name="carrinho-suporte" value="conforme"></td>
+                                                <td><input type="radio" name="carrinho-suporte" value="nao-conforme"></td>
+                                                <td><input type="text" placeholder="Observações..." style="width: 100%; padding: 0.5rem; border-radius: 8px; border: 1px solid rgba(61, 172, 184, 0.2);"></td>
+                                            </tr>
+                                            <tr>
+                                                <td>Organização do DML</td>
+                                                <td><input type="radio" name="dml" value="conforme"></td>
+                                                <td><input type="radio" name="dml" value="nao-conforme"></td>
+                                                <td><input type="text" placeholder="Observações..." style="width: 100%; padding: 0.5rem; border-radius: 8px; border: 1px solid rgba(61, 172, 184, 0.2);"></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="form-group full" style="margin-top: 2rem;">
+                                    <button class="btn-submit liquid-glass" style="width: 100%; justify-content: center; padding: 1.5rem;" onclick="enviarRondaTecnica()"><span class="material-symbols-rounded" style="font-size: 1.5rem;">check_circle</span> CONCLUIR RONDA TÉCNICA</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="ronda-config" class="sub-panel">
+                            <div class="form-panel">
+                                <div class="config-grid">
+                                    <div class="config-section"><h3>Auditores</h3><div class="config-input-group"><input type="text" id="novo-auditor" placeholder="Novo auditor..."><button onclick="addConfigItem('auditores', 'novo-auditor')"><span class="material-symbols-rounded">add</span></button></div><div class="config-list" id="list-auditores"></div></div>
+                                    <div class="config-section" style="grid-column: span 2;"><h3>Áreas da Instituição</h3><div class="config-input-group"><input type="text" id="nova-area" placeholder="Nova área..."><button onclick="addConfigItem('areas', 'nova-area')"><span class="material-symbols-rounded">add</span> Adicionar Área</button></div><div class="config-list" id="list-areas"></div></div>
+                                    
+                                    <div class="config-section full" style="border-color: var(--primary-light); background: rgba(61, 172, 184, 0.05);">
+                                        <h3 style="color: var(--primary-solid);">Vincular Locais à Área</h3>
+                                        <div class="config-input-group">
+                                            <select id="config-area-select" style="flex: 1; padding: 0.8rem; border-radius: 12px; border: 1px solid rgba(61, 172, 184, 0.3); outline: none; background: white;" onchange="renderLocaisConfig()"></select>
+                                            <input type="text" id="novo-local" placeholder="Novo local (Ex: Posto 1)..." style="flex: 2;">
+                                            <button onclick="addLocalConfig()"><span class="material-symbols-rounded">add</span> Vincular Local</button>
+                                        </div>
+                                        <div class="config-list" id="list-locais"></div>
+                                    </div>
+                                    
+                                    <div class="config-section full" style="border-color: var(--primary-light); background: rgba(61, 172, 184, 0.05);">
+                                        <h3 style="color: var(--primary-solid);">Configurar Não Conformidades por Local</h3>
+                                        <div class="config-input-group">
+                                            <select id="config-nc-area" style="flex: 1; padding: 0.8rem; border-radius: 12px; border: 1px solid rgba(61, 172, 184, 0.3); outline: none; background: white;" onchange="renderConfigNcLocais()"></select>
+                                            <select id="config-nc-local" style="flex: 1; padding: 0.8rem; border-radius: 12px; border: 1px solid rgba(61, 172, 184, 0.3); outline: none; background: white;" onchange="renderNcChips()"><option value="">2º Escolha o Local...</option></select>
+                                            <input type="text" id="novo-nc-item" placeholder="Nova Não Conformidade..." style="flex: 1;">
+                                            <button onclick="addNcItem()"><span class="material-symbols-rounded">add</span> Adicionar NC</button>
+                                        </div>
+                                        <div class="config-list" id="list-nc-items"></div>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="estoque" class="panel">
+                    <div class="form-panel">
+                        <div class="sub-tabs">
+                            <div class="sub-tab active" onclick="switchSubTab('inv-materiais', this)">Controle de Materiais</div>
+                            <div class="sub-tab" onclick="switchSubTab('inv-epis', this)">Protocolos de EPIs</div>
+                            <div class="sub-tab" onclick="switchSubTab('inv-notas', this)">Notas Fiscais</div>
+                        </div>
+
+                        <div id="inv-materiais" class="sub-panel active">
+                            <div class="estoque-header">
+                                <div class="search-bar" style="background: white; border: 1px solid rgba(61, 172, 184, 0.2);"><span class="material-symbols-rounded">search</span><input type="text" placeholder="Pesquisar equipamento..."></div>
+                                <button class="btn-submit liquid-glass" style="margin: 0; padding: 0.8rem 1.5rem;" onclick="toggleNovoItemEstoque()"><span class="material-symbols-rounded">add</span> Novo Item</button>
+                            </div>
+                            <div id="novo-item-form" style="display: none; gap: 1rem; margin-bottom: 1.5rem; animation: fadeIn 0.3s ease;">
+                                <input type="text" id="novo-item-nome" placeholder="Digite o nome do material..." style="flex: 1; padding: 0.8rem 1.2rem; border-radius: 12px; border: 1px solid rgba(61, 172, 184, 0.2); outline: none; font-family: inherit;">
+                                <button class="btn-submit liquid-glass" style="margin: 0; padding: 0 1.5rem;" onclick="salvarNovoItemEstoque()">Adicionar à Lista</button>
+                            </div>
+                            <table class="estoque-table">
+                                <thead><tr><th>Item</th><th>Estoque Atual</th><th>Nova Contagem</th><th>Status</th><th>Ações</th></tr></thead>
+                                <tbody id="estoque-tbody">
+                                    <tr>
+                                        <td data-label="Item" class="item-nome">Hipoclorito a 8%</td><td data-label="Estoque Atual">120 L</td>
+                                        <td data-label="Nova Contagem"><input type="number" class="item-qtd" placeholder="Qtd" style="width: 80px; padding: 0.5rem; border-radius: 12px; border: 1px solid rgba(61, 172, 184, 0.2); background: white; font-family: inherit;"></td>
+                                        <td data-label="Status"><span class="badge-estoque status-critical">Crítico</span></td><td data-label="Ações"><button style="background:transparent; border:none; color:var(--danger); cursor:pointer;" onclick="this.closest('tr').remove()"><span class="material-symbols-rounded">delete</span></button></td>
+                                    </tr>
+                                    <tr>
+                                        <td data-label="Item" class="item-nome">Saco p/ Lixo 60L Preto</td><td data-label="Estoque Atual">25.000 un</td>
+                                        <td data-label="Nova Contagem"><input type="number" class="item-qtd" placeholder="Qtd" style="width: 80px; padding: 0.5rem; border-radius: 12px; border: 1px solid rgba(61, 172, 184, 0.2); background: white; font-family: inherit;"></td>
+                                        <td data-label="Status"><span class="badge-estoque status-ok">Estável</span></td><td data-label="Ações"><button style="background:transparent; border:none; color:var(--danger); cursor:pointer;" onclick="this.closest('tr').remove()"><span class="material-symbols-rounded">delete</span></button></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <div style="display: flex; justify-content: flex-end; margin-top: 1.5rem;">
+                                <button id="btn-salvar-estoque" class="btn-submit liquid-glass" onclick="enviarTodasContagensEstoque()"><span class="material-symbols-rounded">done_all</span> Salvar Todas as Contagens</button>
+                            </div>
+                        </div>
+
+                        <div id="inv-epis" class="sub-panel">
+                            <h3 style="margin-bottom: 1rem; color: var(--text-heading);">Registrar Entrega de EPI</h3>
+                            <div class="form-grid" style="margin-bottom: 2rem;">
+                                <div class="form-group full"><label>Data de Entrega</label><input type="date" id="epi-data"></div>
+                                <div class="form-group full">
+                                    <label>Anexar Protocolo</label>
+                                    <div class="upload-area" onclick="document.getElementById('epi-file').click()"><span class="material-symbols-rounded" style="font-size: 3rem; color: var(--primary-light);">upload_file</span><div><h4 style="font-size: 1.1rem; color: var(--text-heading);">Clique para fazer upload</h4></div><input type="file" id="epi-file" style="display: none;" accept="image/*,.pdf"></div>
+                                    <button id="btn-salvar-epi" class="btn-submit liquid-glass" onclick="enviarProtocoloEPI()"><span class="material-symbols-rounded">save</span> Arquivar Protocolo</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="inv-notas" class="sub-panel">
+                            <h3 style="margin-bottom: 1rem; color: var(--text-heading);">Arquivo de Notas Fiscais</h3>
+                            <div class="form-grid" style="margin-bottom: 2rem;">
+                                <div class="form-group"><label>Data da NF</label><input type="date" id="nf-data"></div>
+                                <div class="form-group"><label>Fornecedor</label><input type="text" id="nf-forn"></div>
+                                <div class="form-group full">
+                                    <label>Anexar XML ou PDF</label>
+                                    <div class="upload-area" onclick="document.getElementById('nf-file').click()"><span class="material-symbols-rounded" style="font-size: 3rem; color: var(--primary-light);">receipt_long</span><div><h4 style="font-size: 1.1rem; color: var(--text-heading);">Clique para anexar Nota Fiscal</h4></div><input type="file" id="nf-file" style="display: none;" accept=".xml,.pdf"></div>
+                                    <button id="btn-salvar-nf" class="btn-submit liquid-glass" onclick="enviarNotaFiscal()"><span class="material-symbols-rounded">save</span> Arquivar NF</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="mapa" class="panel">
+                    <div class="form-panel" style="padding: 0; background: transparent; border: none; box-shadow: none;">
+                        <div class="sub-tabs" style="margin-bottom: 2rem;">
+                            <div class="sub-tab active" onclick="switchSubTab('giro-lancamento', this)">Registrar Giro</div>
+                            <div class="sub-tab admin-tab" style="display:none;" onclick="switchSubTab('giro-config', this)">Configurar Leitos <span class="material-symbols-rounded" style="font-size: 1rem; vertical-align: middle;">lock</span></div>
+                        </div>
+
+                        <div id="giro-lancamento" class="sub-panel active">
+                            <div class="form-panel">
+                                <h2 style="color: var(--primary-solid); margin-bottom: 1.5rem; font-size: 1.4rem;">Registrar Giro de Leito</h2>
+                                <form class="form-grid" id="form-giro" onsubmit="event.preventDefault(); enviarGiroLeito();">
+                                    <div class="form-group"><label>Data</label><input type="text" id="giro-data" readonly></div>
+                                    <div class="form-group"><label>Hora</label><input type="text" id="giro-hora" readonly></div>
+                                <div class="form-group"><label>Setor de Internação</label><select id="giro-setor" required onchange="renderLeitosLancamento()"><option value="">Selecione o Setor...</option></select></div>
+                                    <div class="form-group"><label>Número do Leito</label><select id="giro-leito" required><option value="">Selecione o Setor primeiro...</option></select></div>
+                                    <div class="form-group full"><button type="submit" id="btn-salvar-giro" class="btn-submit liquid-glass" style="width: 100%;"><span class="material-symbols-rounded">sync_alt</span> Registrar Giro</button></div>
+                                </form>
+                            </div>
+                        </div>
+
+                        <div id="giro-config" class="sub-panel">
+                            <div class="form-panel">
+                                <div class="config-grid">
+                                    <div class="config-section full" style="grid-column: span 3;"><h3>Setores de Internação</h3><div class="config-input-group"><input type="text" id="novo-giro-setor" placeholder="Novo setor (Ex: UTI 1)..."><button onclick="addConfigItem('setoresGiro', 'novo-giro-setor')"><span class="material-symbols-rounded">add</span> Adicionar Setor</button></div><div class="config-list" id="list-giro-setores"></div></div>
+                                
+                                    <div class="config-section full" style="border-color: var(--primary-light); background: rgba(61, 172, 184, 0.05);">
+                                        <h3 style="color: var(--primary-solid);">Vincular Leitos ao Setor</h3>
+                                        <div class="config-input-group">
+                                            <select id="config-giro-setor-select" style="flex: 1; padding: 0.8rem; border-radius: 12px; border: 1px solid rgba(61, 172, 184, 0.3); outline: none; background: white;" onchange="renderLeitosConfig()"></select>
+                                            <input type="text" id="novo-giro-leito" placeholder="Novo leito (Ex: 01)..." style="flex: 2;">
+                                            <button onclick="addLeitoGiroConfig()"><span class="material-symbols-rounded">add</span> Vincular Leito</button>
+                                        </div>
+                                        <div class="config-list" id="list-giro-leitos"></div>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="roup-entregas" class="panel">
+                    <div class="form-panel">
+                        <div class="sub-tabs" style="margin-bottom: 2rem;">
+                            <div class="sub-tab active" onclick="switchSubTab('roup-entrega-lanc', this)">Nova Entrega</div>
+                            <div class="sub-tab" onclick="switchSubTab('roup-entrega-hist', this)">Histórico da Sessão</div>
+                            <div class="sub-tab admin-tab" style="display:none;" onclick="switchSubTab('roup-config', this)">Configurar Rouparia <span class="material-symbols-rounded" style="font-size: 1rem; vertical-align: middle;">lock</span></div>
+                        </div>
+
+                        <div id="roup-entrega-lanc" class="sub-panel active">
+                            <h2 style="color: var(--primary-solid); margin-bottom: 1.5rem; font-size: 1.4rem;">Registrar Entrega de Enxoval</h2>
+                            <form class="form-grid" id="form-roup-entrega" onsubmit="event.preventDefault(); enviarRegistroRouparia('Entrega');">
+                                <div class="form-group"><label>Data</label><input type="date" id="roup-entrega-data" required></div>
+                                <div class="form-group">
+                                    <label>Hora</label>
+                                    <div style="display:flex; gap: 0.5rem;">
+                                        <input type="time" id="roup-entrega-hora" required style="flex: 1;">
+                                        <button type="button" class="btn-submit liquid-glass" style="padding: 0.5rem 0.8rem; margin: 0;" onclick="setCurrentTime('roup-entrega-hora')"><span class="material-symbols-rounded">schedule</span></button>
+                                    </div>
+                                </div>
+                                <div class="form-group"><label>Setor de Internação</label><select id="roup-entrega-setor" required><option value="">Carregando setores...</option></select></div>
+                                <div class="form-group"><label>Prontuário do Paciente</label><input type="text" id="roup-entrega-prontuario" placeholder="Ex: 123456" required></div>
+                                <div class="form-group"><label>Tipo de Enxoval</label><select id="roup-entrega-tipo" required><option value="">Carregando tipos...</option></select></div>
+                                <div class="form-group"><label>Quantidade</label><input type="number" id="roup-entrega-qtd" min="1" placeholder="Qtd" required></div>
+                                <div class="form-group full" style="margin-top: 1rem;"><button type="submit" id="btn-salvar-roup-entrega" class="btn-submit liquid-glass" style="width: 100%;"><span class="material-symbols-rounded">send</span> Gravar Entrega</button></div>
+                            </form>
+                        </div>
+                        
+                        <div id="roup-entrega-hist" class="sub-panel">
+                            <table class="estoque-table">
+                                <thead><tr><th>Protocolo / Pront.</th><th>Setor / Tipo</th><th>Data / Qtd</th><th>Status</th><th>Ação</th></tr></thead>
+                                <tbody id="table-hist-entregas"></tbody>
+                            </table>
+                            <p id="msg-sem-entregas" style="text-align:center; color: var(--text-muted); margin-top:2rem;">Nenhuma entrega registrada nesta sessão.</p>
+                        </div>
+
+                        <div id="roup-config" class="sub-panel">
+                            <div class="config-grid">
+                                <div class="config-section full" style="grid-column: span 3; border-color: var(--primary-light); background: rgba(61, 172, 184, 0.05);">
+                                    <h3 style="color: var(--primary-solid);">Gerenciar Tipos de Enxoval</h3>
+                                    <div class="config-input-group"><input type="text" id="novo-tipo-enxoval" placeholder="Novo ex: Cortina..."><button type="button" onclick="addConfigItem('tiposEnxoval', 'novo-tipo-enxoval')"><span class="material-symbols-rounded">add</span> Adicionar</button></div>
+                                    <div class="config-list" id="list-tipos-enxoval"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="roup-solicitacoes" class="panel">
+                    <div class="form-panel">
+                        <div class="sub-tabs" style="margin-bottom: 2rem;">
+                            <div class="sub-tab active" onclick="switchSubTab('roup-solic-lanc', this)">Nova Solicitação Extra</div>
+                            <div class="sub-tab" onclick="switchSubTab('roup-solic-hist', this)">Histórico da Sessão</div>
+                        </div>
+
+                        <div id="roup-solic-lanc" class="sub-panel active">
+                            <h2 style="color: var(--primary-solid); margin-bottom: 1.5rem; font-size: 1.4rem;">Registrar Solicitação Extra</h2>
+                            <form class="form-grid" id="form-roup-solic" onsubmit="event.preventDefault(); enviarRegistroRouparia('Solicitação');">
+                                <div class="form-group"><label>Data</label><input type="date" id="roup-solic-data" required></div>
+                                <div class="form-group">
+                                    <label>Hora</label>
+                                    <div style="display:flex; gap: 0.5rem;">
+                                        <input type="time" id="roup-solic-hora" required style="flex: 1;">
+                                        <button type="button" class="btn-submit liquid-glass" style="padding: 0.5rem 0.8rem; margin: 0;" onclick="setCurrentTime('roup-solic-hora')"><span class="material-symbols-rounded">schedule</span></button>
+                                    </div>
+                                </div>
+                                <div class="form-group"><label>Setor de Internação</label><select id="roup-solic-setor" required><option value="">Carregando setores...</option></select></div>
+                                <div class="form-group"><label>Prontuário do Paciente</label><input type="text" id="roup-solic-prontuario" placeholder="Ex: 123456" required></div>
+                                <div class="form-group"><label>Tipo de Enxoval</label><select id="roup-solic-tipo" required><option value="">Carregando tipos...</option></select></div>
+                                <div class="form-group"><label>Quantidade</label><input type="number" id="roup-solic-qtd" min="1" placeholder="Qtd" required></div>
+                                <div class="form-group full" style="margin-top: 1rem;"><button type="submit" id="btn-salvar-roup-solic" class="btn-submit liquid-glass" style="width: 100%;"><span class="material-symbols-rounded">send</span> Gravar Solicitação Extra</button></div>
+                            </form>
+                        </div>
+                        
+                        <div id="roup-solic-hist" class="sub-panel">
+                            <table class="estoque-table">
+                                <thead><tr><th>Protocolo / Pront.</th><th>Setor / Tipo</th><th>Data / Qtd</th><th>Status</th><th>Ação</th></tr></thead>
+                                <tbody id="table-hist-solic"></tbody>
+                            </table>
+                            <p id="msg-sem-solic" style="text-align:center; color: var(--text-muted); margin-top:2rem;">Nenhuma solicitação registrada nesta sessão.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="roup-coletas" class="panel">
+                    <div class="form-panel">
+                        <h2 style="color: var(--primary-solid); margin-bottom: 1.5rem; font-size: 1.4rem;">Registrar Coleta de Enxoval</h2>
+                        <form class="form-grid" id="form-roup-coleta" onsubmit="event.preventDefault(); enviarRegistroColeta();">
+                            <div class="form-group"><label>Data</label><input type="date" id="roup-coleta-data" required></div>
+                            <div class="form-group">
+                                <label>Hora</label>
+                                <div style="display:flex; gap: 0.5rem;">
+                                    <input type="time" id="roup-coleta-hora" required style="flex: 1;">
+                                    <button type="button" class="btn-submit liquid-glass" style="padding: 0.5rem 0.8rem; margin: 0;" onclick="setCurrentTime('roup-coleta-hora')"><span class="material-symbols-rounded">schedule</span></button>
+                                </div>
+                            </div>
+                            <div class="form-group full"><label>Quantidade Total de Peças Recolhidas</label><input type="number" id="roup-coleta-qtd" min="1" placeholder="Ex: 50" required></div>
+                            <div class="form-group full" style="margin-top: 1rem;"><button type="submit" id="btn-salvar-roup-coleta" class="btn-submit liquid-glass" style="width: 100%;"><span class="material-symbols-rounded">shopping_cart</span> Gravar Coleta</button></div>
+                        </form>
+                    </div>
+                </div>
+
+            </main>
+
+            <aside class="right-panel" id="dashboard-right-panel">
+                <div class="section-header"><h2>Equipe de Base <span class="material-symbols-rounded" style="color: var(--primary-solid);">groups</span></h2><a href="#" style="color: var(--primary-solid);">Ver Todos</a></div>
+                <div class="tabs"><div class="tab active" style="background: var(--primary-solid); color: white; border-radius: 16px; box-shadow: 0 4px 10px rgba(61,172,184,0.3);">Chat da Equipe</div></div>
+                <div class="chat-feed">
+                    <div class="list-item">
+                        <img src="https://ui-avatars.com/api/?name=Lucas+S&background=10b981&color=fff" alt="User">
+                        <div class="list-item-info"><h3>Lucas Santana</h3><p>Iniciando Terminal na UTI 2. Leito 04 liberado.</p></div>
+                    </div>
+                    <div class="list-item chat-left">
+                        <img src="https://ui-avatars.com/api/?name=Aura+Admin&background=3dacb8&color=fff" alt="User">
+                        <div class="list-item-info"><h3>Você</h3><p>Ok Lucas, não esquece de enviar a foto da evidência no final.</p></div>
+                    </div>
+                </div>
+                <form class="chat-input-box" onsubmit="event.preventDefault(); showToast('Mensagem enviada!', 'send'); this.reset();">
+                    <input id="chat-message" name="chat-message" type="text" placeholder="Digite uma mensagem..." required>
+                    <button type="submit"><span class="material-symbols-rounded" style="font-size: 1.2rem;">send</span></button>
+                </form>
+            </aside>
+        </div>
+    </div>
+
+    <div id="toast-container"></div>
+
+    <script>
+        // Global error handlers to help debug runtime issues (shows toast and logs)
+        function _safeToast(msg) {
+            try {
+                if (typeof showToast === 'function') showToast(msg, 'error', 'var(--danger)');
+                else console.warn('TOAST:', msg);
+            } catch (e) { console.error('safeToast error', e); }
+        }
+        window.addEventListener('error', function (event) {
+            console.error('Global error captured:', event.message, event.filename + ':' + event.lineno);
+            _safeToast('Erro JS: ' + (event.message || 'unknown'));
+        });
+        window.addEventListener('unhandledrejection', function (event) {
+            console.error('Unhandled promise rejection:', event.reason);
+            _safeToast('Promise rejeitada: ' + (event.reason && event.reason.message ? event.reason.message : String(event.reason)));
+        });
+
+        function lerArquivoBase64Global(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve({ nome: file.name, tipo: file.type, base64: reader.result.split(',')[1] });
+                reader.onerror = error => reject(error);
+                reader.readAsDataURL(file);
+            });
+        }
+
+        const defaultNC = ["TETO", "PAREDE", "PISO", "RÉGUA", "CAMA", "EQUIPAMENTOS", "MÓVEIS", "ESQUADRIAS", "LUMINÁRIAS"]; 
+        const appState = {
+            setores: ["UTI 1", "UTI 2", "CENTRO CIRURGICO", "MATERNIDADE"],
+            tiposLimpeza: ["Terminal", "Concorrente", "Imediata", "Manutenção"],
+            tiposEnxoval: ["Lençol Hosp", "Fronha", "Cobertor", "Camisola Cirúrgica", "Avental Paciente"],
+            colaboradores: ["Lucas Santana", "Gabriela Rios", "Pedro Prates"],
+            auditores: ["Danúbio", "Pamela", "Rafael", "Raquel", "Miguel"],
+            areas: ["1º ANDAR", "UTI ADULTO"],
+            locaisPorArea: { "1º ANDAR": ["POSTO DE ENFERMAGEM", "DML"], "UTI ADULTO": ["POSTO 1", "LEITOS 01 A 10"] },
+            ncPorLocal: {},
+            setoresGiro: ["UTI 1", "UTI 2", "CENTRO CIRURGICO"],
+            leitosPorSetor: { "UTI 1": ["LEITO 01", "LEITO 02"], "UTI 2": ["LEITO 01", "ISOLAMENTO"], "CENTRO CIRURGICO": ["SALA 01"] },
+            leitosLimpezaPorSetor: { "UTI 1": ["01", "02", "03", "04"], "UTI 2": ["01", "02", "ISOLAM"], "CENTRO CIRURGICO": ["S01", "S02"], "MATERNIDADE": ["01", "02"] },
+            areasLimpezaPorSetor: {
+                "UTI 1": ["Copa", "Banheiro Funcionários", "Repouso", "Corredor"],
+                "UTI 2": ["Copa", "Banheiro Funcionários", "Repouso"],
+                "CENTRO CIRURGICO": ["Sala Prep"],
+                "MATERNIDADE": ["Copa", "Banheiro", "Maternidade"]
+            }
+        };
+
+        appState.areas.forEach(function(area) {
+            if (appState.locaisPorArea[area]) {
+                appState.locaisPorArea[area].forEach(function(local) {
+                    var key = area + '|' + local;
+                    appState.ncPorLocal[key] = [].concat(defaultNC);
+                });
+            }
+        });
+
+        function renderDynamicLists() {
+            // RegSetor
+            const regSetor = document.getElementById('reg-setor');
+            if (regSetor) {
+                regSetor.innerHTML = '';
+                const opt = document.createElement('option'); opt.value = ''; opt.textContent = 'Selecione o Setor...'; regSetor.appendChild(opt);
+                appState.setores.forEach(s => { const o = document.createElement('option'); o.value = s; o.textContent = s; regSetor.appendChild(o); });
+            }
+
+            // Auditor select
+            const auditorSelect = document.getElementById('auditor-select');
+            if (auditorSelect) {
+                auditorSelect.innerHTML = '';
+                const opt = document.createElement('option'); opt.value = ''; opt.textContent = 'Selecione o Auditor...'; auditorSelect.appendChild(opt);
+                appState.auditores.forEach(a => { const o = document.createElement('option'); o.value = a; o.textContent = a; auditorSelect.appendChild(o); });
+            }
+
+            // Areas selects
+            const areaSelect = document.getElementById('area-select');
+            const configAreaSelect = document.getElementById('config-area-select');
+            const configNcArea = document.getElementById('config-nc-area');
+            [areaSelect, configAreaSelect, configNcArea].forEach(select => {
+                if (!select) return;
+                select.innerHTML = '';
+                const opt = document.createElement('option'); opt.value = ''; opt.textContent = select.id === 'config-nc-area' ? 'Selecione a Área...' : 'Selecione a Área...'; select.appendChild(opt);
+                appState.areas.forEach(a => { const o = document.createElement('option'); o.value = a; o.textContent = a; select.appendChild(o); });
+            });
+
+            // List auditores and areas (chips)
+            const listAuditores = document.getElementById('list-auditores');
+            if (listAuditores) {
+                listAuditores.innerHTML = '';
+                appState.auditores.forEach((item, index) => {
+                    const chip = document.createElement('div'); chip.className = 'config-chip'; chip.textContent = item + ' '; const span = document.createElement('span'); span.className = 'material-symbols-rounded'; span.textContent = 'close'; span.style.cursor = 'pointer'; span.addEventListener('click', function(){ removeConfigItem('auditores', index); }); chip.appendChild(span); listAuditores.appendChild(chip);
+                });
+            }
+            const listAreas = document.getElementById('list-areas');
+            if (listAreas) {
+                listAreas.innerHTML = '';
+                appState.areas.forEach((item, index) => {
+                    const chip = document.createElement('div'); chip.className = 'config-chip'; chip.textContent = item + ' '; const span = document.createElement('span'); span.className = 'material-symbols-rounded'; span.textContent = 'close'; span.style.cursor = 'pointer'; span.addEventListener('click', function(){ removeConfigItem('areas', index); }); chip.appendChild(span); listAreas.appendChild(chip);
+                });
+            }
+
+            // Giro setores
+            const giroSetor = document.getElementById('giro-setor');
+            const configGiroSetorSelect = document.getElementById('config-giro-setor-select');
+            [giroSetor, configGiroSetorSelect].forEach(select => {
+                if (!select) return;
+                select.innerHTML = '';
+                const opt = document.createElement('option'); opt.value = ''; opt.textContent = 'Selecione o Setor...'; select.appendChild(opt);
+                appState.setoresGiro.forEach(s => { const o = document.createElement('option'); o.value = s; o.textContent = s; select.appendChild(o); });
+            });
+
+            const listGiroSetores = document.getElementById('list-giro-setores');
+            if (listGiroSetores) {
+                listGiroSetores.innerHTML = '';
+                appState.setoresGiro.forEach((item, index) => { const chip = document.createElement('div'); chip.className = 'config-chip'; chip.textContent = item + ' '; const span = document.createElement('span'); span.className = 'material-symbols-rounded'; span.textContent = 'close'; span.style.cursor = 'pointer'; span.addEventListener('click', function(){ removeConfigItem('setoresGiro', index); }); chip.appendChild(span); listGiroSetores.appendChild(chip); });
+            }
+
+            // Config limpeza setores
+            const configLimpezaSetor = document.getElementById('config-limpeza-setor-select');
+            const configAreasLimpezaSetor = document.getElementById('config-areas-limpeza-setor');
+            [configLimpezaSetor, configAreasLimpezaSetor].forEach(select => {
+                if (!select) return;
+                select.innerHTML = '';
+                const opt = document.createElement('option'); opt.value = ''; opt.textContent = 'Escolha o Setor...'; select.appendChild(opt);
+                appState.setores.forEach(s => { const o = document.createElement('option'); o.value = s; o.textContent = s; select.appendChild(o); });
+            });
+
+            const listSetores = document.getElementById('list-setores');
+            if (listSetores) {
+                listSetores.innerHTML = '';
+                appState.setores.forEach((item, index) => { const chip = document.createElement('div'); chip.className = 'config-chip'; chip.textContent = item + ' '; const span = document.createElement('span'); span.className = 'material-symbols-rounded'; span.textContent = 'close'; span.style.cursor = 'pointer'; span.addEventListener('click', function(){ removeConfigItemLimpeza('setores', index); }); chip.appendChild(span); listSetores.appendChild(chip); });
+            }
+
+            // Ronda tecnica setor
+            const rondaTecnicaSetor = document.getElementById('ronda-tecnica-setor');
+            if (rondaTecnicaSetor) {
+                rondaTecnicaSetor.innerHTML = '';
+                const opt = document.createElement('option'); opt.value = ''; opt.textContent = 'Selecione o Setor...'; rondaTecnicaSetor.appendChild(opt);
+                appState.setores.forEach(s => { const o = document.createElement('option'); o.value = s; o.textContent = s; rondaTecnicaSetor.appendChild(o); });
+            }
+
+            // Rouparia selects
+            const roupEntregaSetor = document.getElementById('roup-entrega-setor');
+            const roupSolicSetor = document.getElementById('roup-solic-setor');
+            [roupEntregaSetor, roupSolicSetor].forEach(select => {
+                if (!select) return;
+                select.innerHTML = '';
+                const opt = document.createElement('option'); opt.value = ''; opt.textContent = 'Escolha o Setor...'; select.appendChild(opt);
+                appState.setores.forEach(s => { const o = document.createElement('option'); o.value = s; o.textContent = s; select.appendChild(o); });
+            });
+
+            const roupEntregaTipo = document.getElementById('roup-entrega-tipo');
+            const roupSolicTipo = document.getElementById('roup-solic-tipo');
+            [roupEntregaTipo, roupSolicTipo].forEach(select => {
+                if (!select) return;
+                select.innerHTML = '';
+                const opt = document.createElement('option'); opt.value = ''; opt.textContent = 'Escolha o Enxoval...'; select.appendChild(opt);
+                appState.tiposEnxoval.forEach(t => { const o = document.createElement('option'); o.value = t; o.textContent = t; select.appendChild(o); });
+            });
+
+            const listTiposEnxoval = document.getElementById('list-tipos-enxoval');
+            if (listTiposEnxoval) {
+                listTiposEnxoval.innerHTML = '';
+                appState.tiposEnxoval.forEach((item, index) => {
+                    const chip = document.createElement('div'); chip.className = 'config-chip'; chip.textContent = item + ' '; 
+                    const span = document.createElement('span'); span.className = 'material-symbols-rounded'; span.textContent = 'close'; span.style.cursor = 'pointer'; 
+                    span.addEventListener('click', function(){ removeConfigItem('tiposEnxoval', index); }); 
+                    chip.appendChild(span); listTiposEnxoval.appendChild(chip);
+                });
+            }
+
+            renderLocaisConfig(); renderConfigNcLocais(); renderLeitosConfig(); renderLeitosConfigLimpeza(); renderAreasLimpezaConfig();
+        }
+
+        // Event listener para setor da ronda tecnica
+        const rondaTecnicaSetorEl = document.getElementById('ronda-tecnica-setor');
+        if (rondaTecnicaSetorEl) {
+            rondaTecnicaSetorEl.addEventListener('change', function() {
+                const setor = this.value;
+                const leitoSelect = document.getElementById('ronda-tecnica-leito');
+                if (!leitoSelect) return;
+                leitoSelect.innerHTML = '';
+                if (!setor) {
+                    const opt = document.createElement('option'); opt.value = ''; opt.textContent = 'Selecione o Setor primeiro...'; leitoSelect.appendChild(opt); return;
+                }
+                const leitos = appState.leitosLimpezaPorSetor[setor] || [];
+                const defaultOpt = document.createElement('option'); defaultOpt.value = ''; defaultOpt.textContent = 'Selecione o Leito...'; leitoSelect.appendChild(defaultOpt);
+                leitos.forEach(function(l) { const o = document.createElement('option'); o.value = 'Leito ' + l; o.textContent = 'Leito ' + l; leitoSelect.appendChild(o); });
+            });
+        }
+
+        function renderLeitosLimpeza() {
+            const setorEl = document.getElementById('reg-setor');
+            if (!setorEl) return;
+            const setor = setorEl.value;
+            const container = document.getElementById('leitos-container');
+            if (!container) return;
+            container.innerHTML = '';
+            if (!setor || !appState.leitosLimpezaPorSetor[setor]) { return; }
+            const leitos = appState.leitosLimpezaPorSetor[setor];
+            leitos.forEach(function(leito) {
+                const row = document.createElement('div'); row.className = 'leito-row';
+
+                const header = document.createElement('div'); header.className = 'leito-header';
+                const span = document.createElement('span'); span.textContent = 'Leito ' + leito; header.appendChild(span);
+
+                const content = document.createElement('div'); content.className = 'leito-content';
+
+                // Início
+                const gpIni = document.createElement('div'); gpIni.className = 'form-group';
+                const lblIni = document.createElement('label'); lblIni.textContent = 'Início';
+                const timeGroupIni = document.createElement('div'); timeGroupIni.className = 'leito-time-group';
+                const inputIni = document.createElement('input'); inputIni.type = 'time'; inputIni.className = 'leito-inicio'; inputIni.setAttribute('data-leito', leito);
+                const btnIni = document.createElement('button'); btnIni.type = 'button'; btnIni.className = 'btn-submit liquid-glass'; btnIni.style.padding = '0.5rem 0.8rem'; btnIni.style.margin = '0'; btnIni.addEventListener('click', function(){ setCurrentTimeLeito(this, 'inicio'); });
+                const icoIni = document.createElement('span'); icoIni.className = 'material-symbols-rounded'; icoIni.textContent = 'schedule'; btnIni.appendChild(icoIni);
+                timeGroupIni.appendChild(inputIni); timeGroupIni.appendChild(btnIni); gpIni.appendChild(lblIni); gpIni.appendChild(timeGroupIni);
+
+                // Fim
+                const gpFim = document.createElement('div'); gpFim.className = 'form-group';
+                const lblFim = document.createElement('label'); lblFim.textContent = 'Conclusão';
+                const timeGroupFim = document.createElement('div'); timeGroupFim.className = 'leito-time-group';
+                const inputFim = document.createElement('input'); inputFim.type = 'time'; inputFim.className = 'leito-fim'; inputFim.setAttribute('data-leito', leito);
+                const btnFim = document.createElement('button'); btnFim.type = 'button'; btnFim.className = 'btn-submit liquid-glass'; btnFim.style.padding = '0.5rem 0.8rem'; btnFim.style.margin = '0'; btnFim.addEventListener('click', function(){ setCurrentTimeLeito(this, 'fim'); });
+                const icoFim = document.createElement('span'); icoFim.className = 'material-symbols-rounded'; icoFim.textContent = 'schedule'; btnFim.appendChild(icoFim);
+                timeGroupFim.appendChild(inputFim); timeGroupFim.appendChild(btnFim); gpFim.appendChild(lblFim); gpFim.appendChild(timeGroupFim);
+
+                content.appendChild(gpIni); content.appendChild(gpFim);
+                row.appendChild(header); row.appendChild(content);
+                container.appendChild(row);
+            });
+            renderChecklistAreas();
+        }
+
+        function setCurrentTimeLeito(btn, tipo) {
+            var now = new Date();
+            var hours = String(now.getHours()).padStart(2, '0');
+            var minutes = String(now.getMinutes()).padStart(2, '0');
+            var timeStr = hours + ':' + minutes;
+            var input = btn.closest('.leito-time-group').querySelector('input[type="time"]'); if (input) input.value = timeStr;
+        }
+
+        function setAvaliacao(btn, rating) { document.querySelectorAll('.emoji-btn').forEach(b => b.classList.remove('selected')); if (btn) btn.classList.add('selected'); const av = document.getElementById('reg-avaliacao'); if (av) av.value = rating; }
+
+        function renderChecklistAreas() {
+            const setorEl = document.getElementById('reg-setor');
+            if (!setorEl) return;
+            const setor = setorEl.value;
+            const areas = appState.areasLimpezaPorSetor[setor] || [];
+            const tbody = document.getElementById('checklist-table-body');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+            areas.forEach(function(area) {
+                const tr = document.createElement('tr');
+                const tdArea = document.createElement('td'); tdArea.textContent = area; tr.appendChild(tdArea);
+
+                // Helper to create labeled checkbox cell
+                function makeCheckCell(className) {
+                    const td = document.createElement('td');
+                    const label = document.createElement('label');
+                    label.className = 'checkbox-item';
+                    const input = document.createElement('input'); input.type = 'checkbox'; input.className = className; input.setAttribute('data-area', area);
+                    label.appendChild(input);
+                    td.appendChild(label);
+                    return td;
+                }
+
+                tr.appendChild(makeCheckCell('check-concorrente'));
+                tr.appendChild(makeCheckCell('check-manutencao'));
+                tr.appendChild(makeCheckCell('check-terminal'));
+                tbody.appendChild(tr);
+            });
+        }
+
+        function renderLeitosConfigLimpeza() {
+            const setorEl = document.getElementById('config-limpeza-setor-select');
+            if (!setorEl) return;
+            const setor = setorEl.value;
+            const list = document.getElementById('list-leitos-limpeza');
+            if (!list) return;
+            list.innerHTML = '';
+            if (!setor) {
+                const p = document.createElement('p'); p.style.color = 'var(--text-muted)'; p.style.fontSize = '0.9rem'; p.textContent = 'Selecione um setor.'; list.appendChild(p); return;
+            }
+            const leitos = appState.leitosLimpezaPorSetor[setor] || [];
+            leitos.forEach((item, index) => {
+                const chip = document.createElement('div'); chip.className = 'config-chip'; chip.textContent = item + ' '; const span = document.createElement('span'); span.className = 'material-symbols-rounded'; span.textContent = 'close'; span.style.cursor = 'pointer'; span.addEventListener('click', function(){ removeLeitoLimpezaConfig(setor, index); }); chip.appendChild(span); list.appendChild(chip);
+            });
+        }
+
+        function addLeitoLimpezaConfig() {
+            const setor = document.getElementById('config-limpeza-setor-select').value; const input = document.getElementById('novo-leito-limpeza'); if (!input) return; const val = input.value.trim().toUpperCase(); if (!setor) return; if (!appState.leitosLimpezaPorSetor[setor]) appState.leitosLimpezaPorSetor[setor] = []; if (val && !appState.leitosLimpezaPorSetor[setor].includes(val)) { appState.leitosLimpezaPorSetor[setor].push(val); input.value = ''; renderLeitosConfigLimpeza(); if (document.getElementById('reg-setor') && document.getElementById('reg-setor').value === setor) renderLeitosLimpeza(); showToast('Leito adicionado!', 'add_task'); }
+        }
+
+        function removeLeitoLimpezaConfig(setor, index) { if (!appState.leitosLimpezaPorSetor[setor]) return; appState.leitosLimpezaPorSetor[setor].splice(index, 1); renderLeitosConfigLimpeza(); if (document.getElementById('reg-setor') && document.getElementById('reg-setor').value === setor) renderLeitosLimpeza(); showToast('Leito removido!', 'delete'); }
+
+        
+
+        function renderAreasLimpezaConfig() {
+            const setorEl = document.getElementById('config-areas-limpeza-setor');
+            if (!setorEl) return;
+            const setor = setorEl.value;
+            const list = document.getElementById('list-areas-limpeza');
+            if (!list) return;
+            list.innerHTML = '';
+            if (!setor) {
+                const p = document.createElement('p'); p.style.color = 'var(--text-muted)'; p.style.fontSize = '0.9rem'; p.textContent = 'Selecione um setor.'; list.appendChild(p); return;
+            }
+            const areas = appState.areasLimpezaPorSetor[setor] || [];
+            areas.forEach((item, index) => {
+                const chip = document.createElement('div'); chip.className = 'config-chip'; chip.textContent = item + ' '; const span = document.createElement('span'); span.className = 'material-symbols-rounded'; span.textContent = 'close'; span.style.cursor = 'pointer'; span.addEventListener('click', function(){ removeAreaLimpezaConfig(setor, index); }); chip.appendChild(span); list.appendChild(chip);
+            });
+        }
+
+        function addAreaLimpezaConfig() { const setor = document.getElementById('config-areas-limpeza-setor').value; const input = document.getElementById('novo-area-limpeza'); if (!input) return; const val = input.value.trim(); if (!setor) return; if (!appState.areasLimpezaPorSetor[setor]) appState.areasLimpezaPorSetor[setor] = []; if (val && !appState.areasLimpezaPorSetor[setor].includes(val)) { appState.areasLimpezaPorSetor[setor].push(val); input.value = ''; renderAreasLimpezaConfig(); if (document.getElementById('reg-setor') && document.getElementById('reg-setor').value === setor) renderChecklistAreas(); showToast('Área adicionada!', 'add_task'); } }
+
+        function removeAreaLimpezaConfig(setor, index) { if (!appState.areasLimpezaPorSetor[setor]) return; appState.areasLimpezaPorSetor[setor].splice(index, 1); renderAreasLimpezaConfig(); if (document.getElementById('reg-setor') && document.getElementById('reg-setor').value === setor) renderChecklistAreas(); showToast('Área removida!', 'delete'); }
+
+        function removeConfigItemLimpeza(listName, index) { const removido = appState[listName][index]; appState[listName].splice(index, 1); if (listName === 'setores') { delete appState.leitosLimpezaPorSetor[removido]; delete appState.areasLimpezaPorSetor[removido]; } renderDynamicLists(); showToast('Removido!', 'delete'); }
+
+        function enviarRegistroLimpezaNovo() {
+            const dataEl = document.getElementById('reg-data'); const setorEl = document.getElementById('reg-setor'); if (!dataEl || !setorEl) { showToast('Erro interno', 'error', 'var(--danger)'); return; } const data = dataEl.value; const setor = setorEl.value; const avaliacaoEl = document.getElementById('reg-avaliacao'); const avaliacao = avaliacaoEl ? avaliacaoEl.value : '';
+            if (!data || !setor) { showToast('Preencha data e setor!', 'error', 'var(--danger)'); return; }
+            const leitosData = [];
+            document.querySelectorAll('.leito-row').forEach(row => { const iniEl = row.querySelector('.leito-inicio'); const fimEl = row.querySelector('.leito-fim'); const leito = row.querySelector('.leito-header span').textContent.replace('Leito ', ''); leitosData.push({ leito, inicio: iniEl ? iniEl.value : '', fim: fimEl ? fimEl.value : '' }); });
+            const checklistData = [];
+            document.querySelectorAll('#checklist-table-body tr').forEach(row => { const area = row.querySelector('td:first-child').textContent; const concorrente = row.querySelector('.check-concorrente').checked; const manutencao = row.querySelector('.check-manutencao').checked; const terminal = row.querySelector('.check-terminal').checked; checklistData.push({ area, concorrente, manutencao, terminal }); });
+            const dados = { data, setor, avaliacao, leitos: leitosData, checklist: checklistData };
+            const btn = document.getElementById('btn-salvar-reg'); if (!btn) return; const original = btn.innerHTML; setButtonLoading(btn, 'sync', 'Salvando...'); btn.disabled = true;
+            if (typeof google !== 'undefined') { google.script.run.withSuccessHandler(function(res) { btn.innerHTML = original; btn.disabled = false; if (res && res.sucesso) { showToast(res.mensagem, 'cloud_done'); document.getElementById('reg-data').value = ''; document.getElementById('reg-setor').value = ''; if (document.getElementById('reg-avaliacao')) document.getElementById('reg-avaliacao').value = ''; if (document.getElementById('leitos-container')) document.getElementById('leitos-container').innerHTML = ''; if (document.getElementById('checklist-table-body')) document.getElementById('checklist-table-body').innerHTML = ''; } else { showToast(res ? res.mensagem : 'Erro', 'error', 'var(--danger)'); } }).withFailureHandler(function(e) { btn.innerHTML = original; btn.disabled = false; showToast('Erro de conexão', 'wifi_off', 'var(--danger)'); }).salvarRegistroLimpezaNovo(dados); }
+        }
+
+        function addConfigItem(listName, inputId) { const inputField = document.getElementById(inputId); if (!inputField) return; const value = inputField.value.trim().toUpperCase(); if(value && !appState[listName].includes(value)) { appState[listName].unshift(value); if (listName === 'areas') appState.locaisPorArea[value] = []; if (listName === 'setoresGiro') appState.leitosPorSetor[value] = []; if (listName === 'setores') { appState.leitosLimpezaPorSetor[value] = []; appState.areasLimpezaPorSetor[value] = []; } inputField.value = ''; renderDynamicLists(); showToast('Adicionado com sucesso!', 'add_task'); } }
+
+        function removeConfigItem(listName, index) { const removido = appState[listName][index]; appState[listName].splice(index, 1); if(listName === 'areas') delete appState.locaisPorArea[removido]; if(listName === 'setoresGiro') delete appState.leitosPorSetor[removido]; renderDynamicLists(); showToast('Removido!', 'delete'); }
+
+        
+        function renderLocaisConfig() {
+            const areaEl = document.getElementById('config-area-select'); if (!areaEl) return; const area = areaEl.value; const list = document.getElementById('list-locais'); if (!list) return; list.innerHTML = '';
+            if (!area) { const p = document.createElement('p'); p.style.color = 'var(--text-muted)'; p.style.fontSize = '0.9rem'; p.textContent = 'Selecione uma área.'; list.appendChild(p); return; }
+            const locais = appState.locaisPorArea[area] || [];
+            locais.forEach((item, index) => { const chip = document.createElement('div'); chip.className = 'config-chip'; chip.textContent = item + ' '; const span = document.createElement('span'); span.className = 'material-symbols-rounded'; span.textContent = 'close'; span.style.cursor = 'pointer'; span.addEventListener('click', function(){ removeLocalConfig(area, index); }); chip.appendChild(span); list.appendChild(chip); });
+        }
+
+        function addLocalConfig() { const area = document.getElementById('config-area-select').value; const input = document.getElementById('novo-local'); if (!input) return; const val = input.value.trim().toUpperCase(); if (!area) return; if(val && !appState.locaisPorArea[area].includes(val)) { appState.locaisPorArea[area].push(val); var key = area + '|' + val; appState.ncPorLocal[key] = [].concat(defaultNC); input.value = ''; renderLocaisConfig(); if(document.getElementById('config-nc-area') && document.getElementById('config-nc-area').value === area) renderConfigNcLocais(); if(document.getElementById('area-select') && document.getElementById('area-select').value === area) renderRondaLocais(); } }
+
+        function removeLocalConfig(area, index) { const localName = appState.locaisPorArea[area][index]; appState.locaisPorArea[area].splice(index, 1); var key = area + '|' + localName; delete appState.ncPorLocal[key]; renderLocaisConfig(); if(document.getElementById('config-nc-area') && document.getElementById('config-nc-area').value === area) renderConfigNcLocais(); if(document.getElementById('area-select') && document.getElementById('area-select').value === area) renderRondaLocais(); }
+
+        function renderConfigNcLocais() { const areaEl = document.getElementById('config-nc-area'); if (!areaEl) return; const area = areaEl.value; const selectLocal = document.getElementById('config-nc-local'); if (!selectLocal) return; selectLocal.innerHTML = ''; if(!area) return; const locais = appState.locaisPorArea[area] || []; const defaultOpt = document.createElement('option'); defaultOpt.value = ''; defaultOpt.textContent = '2º Escolha o Local...'; selectLocal.appendChild(defaultOpt); locais.forEach(l => { const o = document.createElement('option'); o.value = l; o.textContent = l; selectLocal.appendChild(o); }); renderNcChips(); }
+
+        function renderNcChips() { const areaEl = document.getElementById('config-nc-area'); const localEl = document.getElementById('config-nc-local'); if (!areaEl || !localEl) return; const area = areaEl.value; const local = localEl.value; const list = document.getElementById('list-nc-items'); if (!list) return; list.innerHTML = ''; if(!area || !local) return; const key = area + '|' + local; const items = appState.ncPorLocal[key] || []; items.forEach((item, index) => { const chip = document.createElement('div'); chip.className = 'config-chip'; chip.textContent = item + ' '; const span = document.createElement('span'); span.className = 'material-symbols-rounded'; span.textContent = 'close'; span.style.cursor = 'pointer'; span.addEventListener('click', function(){ removeNcItem(key, index); }); chip.appendChild(span); list.appendChild(chip); }); }
+
+        function addNcItem() { const area = document.getElementById('config-nc-area').value; const local = document.getElementById('config-nc-local').value; const input = document.getElementById('novo-nc-item'); if (!input) return; const val = input.value.trim().toUpperCase(); if(!area || !local) return; const key = area + '|' + local; if(!appState.ncPorLocal[key]) appState.ncPorLocal[key] = []; if(val && !appState.ncPorLocal[key].includes(val)) { appState.ncPorLocal[key].push(val); input.value = ''; renderNcChips(); if(document.getElementById('area-select') && document.getElementById('area-select').value === area) renderRondaLocais(); } }
+
+        function removeNcItem(key, index) { if(!appState.ncPorLocal[key]) return; appState.ncPorLocal[key].splice(index, 1); renderNcChips(); if(key.startsWith((document.getElementById('area-select') ? document.getElementById('area-select').value : '') + '|')) renderRondaLocais(); }
+
+        
+        function renderRondaLocais() {
+            const areaEl = document.getElementById('area-select'); if (!areaEl) return; const area = areaEl.value; const container = document.getElementById('ronda-accordion-container'); if (!container) return; container.innerHTML = '';
+            if (!area || !appState.locaisPorArea[area]) return; const locais = appState.locaisPorArea[area];
+            locais.forEach(function(local, index) {
+                const key = area + '|' + local;
+                const ncItems = appState.ncPorLocal[key] || [];
+
+                const accItem = document.createElement('div'); accItem.className = 'accordion-item liquid-glass-white'; accItem.setAttribute('data-local', local);
+
+                const accHeader = document.createElement('div'); accHeader.className = 'accordion-header'; accHeader.addEventListener('click', function(){ toggleAccordion(this); });
+                accHeader.innerHTML = (index + 1) + '. ' + local + '<span class="material-symbols-rounded icon-arrow">expand_more</span>';
+
+                const accContent = document.createElement('div'); accContent.className = 'accordion-content';
+
+                const statusGroup = document.createElement('div'); statusGroup.className = 'status-toggle-group';
+                const btnNa = document.createElement('div'); btnNa.className = 'btn-status na'; btnNa.textContent = 'N/A'; btnNa.addEventListener('click', function(){ setStatus(this, 'na'); });
+                const btnCon = document.createElement('div'); btnCon.className = 'btn-status conforme'; btnCon.textContent = 'CONFORME'; btnCon.addEventListener('click', function(){ setStatus(this, 'conforme'); });
+                const btnNCon = document.createElement('div'); btnNCon.className = 'btn-status nao-conforme'; btnNCon.textContent = 'NÃO CONFORME'; btnNCon.addEventListener('click', function(){ setStatus(this, 'nao-conforme'); });
+                statusGroup.appendChild(btnNa); statusGroup.appendChild(btnCon); statusGroup.appendChild(btnNCon);
+
+                const ncBox = document.createElement('div'); ncBox.className = 'nc-box';
+                const ncTitle = document.createElement('div'); ncTitle.className = 'nc-section-title'; ncTitle.textContent = '1. Não Conformidade';
+                const checkboxGrid = document.createElement('div'); checkboxGrid.className = 'checkbox-grid nc-checkboxes';
+                ncItems.forEach(function(item){ const label = document.createElement('label'); label.className = 'checkbox-item'; const cb = document.createElement('input'); cb.type = 'checkbox'; cb.value = item; cb.name = 'nc_' + key; label.appendChild(cb); label.appendChild(document.createTextNode(' ' + item)); checkboxGrid.appendChild(label); });
+
+                const descTitle = document.createElement('div'); descTitle.className = 'nc-section-title'; descTitle.textContent = '2. Descrição';
+                const descWrap = document.createElement('div'); descWrap.className = 'form-group'; descWrap.style.marginBottom = '1.5rem'; const descInput = document.createElement('input'); descInput.type = 'text'; descInput.className = 'nc-descricao'; descInput.style.background = 'white'; descWrap.appendChild(descInput);
+
+                const fotoTitle = document.createElement('div'); fotoTitle.className = 'nc-section-title'; fotoTitle.textContent = '3. Foto da Evidência';
+                const fotoWrap = document.createElement('div'); fotoWrap.className = 'file-upload-box'; fotoWrap.style.background = 'white'; fotoWrap.style.padding = '0.5rem'; fotoWrap.style.borderRadius = '12px'; const fotoInput = document.createElement('input'); fotoInput.type = 'file'; fotoInput.className = 'nc-foto'; fotoInput.name = 'nc_foto_' + key; fotoInput.accept = 'image/*'; fotoInput.setAttribute('capture', 'environment'); fotoWrap.appendChild(fotoInput);
+
+                ncBox.appendChild(ncTitle); ncBox.appendChild(checkboxGrid); ncBox.appendChild(descTitle); ncBox.appendChild(descWrap); ncBox.appendChild(fotoTitle); ncBox.appendChild(fotoWrap);
+
+                accContent.appendChild(statusGroup); accContent.appendChild(ncBox);
+                accItem.appendChild(accHeader); accItem.appendChild(accContent);
+                container.appendChild(accItem);
+            });
+        }
+
+        function renderLeitosConfig() { const setorEl = document.getElementById('config-giro-setor-select'); if (!setorEl) return; const setor = setorEl.value; const list = document.getElementById('list-giro-leitos'); if (!list) return; list.innerHTML = ''; if(!setor) { const p = document.createElement('p'); p.style.color = 'var(--text-muted)'; p.style.fontSize = '0.9rem'; p.textContent = 'Selecione um setor.'; list.appendChild(p); return; } const leitos = appState.leitosPorSetor[setor] || []; leitos.forEach((item, index) => { const chip = document.createElement('div'); chip.className = 'config-chip'; chip.textContent = item + ' '; const span = document.createElement('span'); span.className = 'material-symbols-rounded'; span.textContent = 'close'; span.style.cursor = 'pointer'; span.addEventListener('click', function(){ removeLeitoGiroConfig(setor, index); }); chip.appendChild(span); list.appendChild(chip); }); }
+
+        function addLeitoGiroConfig() { const setor = document.getElementById('config-giro-setor-select').value; const input = document.getElementById('novo-giro-leito'); if (!input) return; const val = input.value.trim().toUpperCase(); if(!setor) return; if(val && !appState.leitosPorSetor[setor].includes(val)) { appState.leitosPorSetor[setor].push(val); input.value = ''; renderLeitosConfig(); if(document.getElementById('giro-setor') && document.getElementById('giro-setor').value === setor) renderLeitosLancamento(); } }
+
+        function removeLeitoGiroConfig(setor, index) { if(!appState.leitosPorSetor[setor]) return; appState.leitosPorSetor[setor].splice(index, 1); renderLeitosConfig(); if(document.getElementById('giro-setor') && document.getElementById('giro-setor').value === setor) renderLeitosLancamento(); }
+
+        function renderLeitosLancamento() { const setorEl = document.getElementById('giro-setor'); if (!setorEl) return; const setor = setorEl.value; const selectLeito = document.getElementById('giro-leito'); if (!selectLeito) return; selectLeito.innerHTML = ''; if (!setor || !appState.leitosPorSetor[setor]) { const opt = document.createElement('option'); opt.value = ''; opt.textContent = 'Selecione o Setor primeiro...'; selectLeito.appendChild(opt); return; } const defaultOpt = document.createElement('option'); defaultOpt.value = ''; defaultOpt.textContent = 'Selecione o Leito...'; selectLeito.appendChild(defaultOpt); appState.leitosPorSetor[setor].forEach(l => { const o = document.createElement('option'); o.value = l; o.textContent = l; selectLeito.appendChild(o); }); }
+
+        function updateDateTimeGiro() { var dateInput = document.getElementById('giro-data'); var timeInput = document.getElementById('giro-hora'); if (dateInput && timeInput) { var now = new Date(); var day = String(now.getDate()).padStart(2, '0'); var month = String(now.getMonth() + 1).padStart(2, '0'); var year = now.getFullYear(); dateInput.value = day + '/' + month + '/' + year; var hh = String(now.getHours()).padStart(2, '0'); var mm = String(now.getMinutes()).padStart(2, '0'); var ss = String(now.getSeconds()).padStart(2, '0'); timeInput.value = hh + ':' + mm + ':' + ss; } }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderDynamicLists(); setInterval(updateDateTimeGiro, 1000); updateDateTimeGiro();
+            if (typeof google !== 'undefined' && google.script) {
+                // Solicita status do admin ao servidor; trata falhas para não bloquear a UI
+                google.script.run
+                    .withSuccessHandler(function(usuario) {
+                        try {
+                            usuario = usuario || { email: '', isAdmin: false };
+                            var avatarImg = document.querySelector('.user-profile img');
+                            if (avatarImg) {
+                                var displayEmail = usuario.email ? usuario.email : "Email-Nao-Identificado";
+                                avatarImg.src = 'https://ui-avatars.com/api/?name=' + encodeURIComponent(displayEmail) + '&background=3dacb8&color=ffffff';
+                                avatarImg.title = "Logado como: " + displayEmail;
+                            }
+                            if (usuario.isAdmin) {
+                                document.querySelectorAll('.admin-tab').forEach(el => el.style.display = 'block');
+                                showToast("Modo Gestor Ativado!", "admin_panel_settings", "var(--primary-solid)");
+                            } else {
+                                console.log("Email lido pelo Google:", usuario.email);
+                                if (usuario.email && usuario.email !== "danubio.gdsm@isgh.org.br") {
+                                    showToast("Acesso Operacional. Email: " + (usuario.email || "Nenhum"), "info", "var(--warning)");
+                                }
+                            }
+                        } catch (e) {
+                            console.error('Erro no successHandler getAdminStatus:', e);
+                        }
+                    })
+                    .withFailureHandler(function(err) {
+                        console.error('Falha ao obter status de admin:', err);
+                        showToast('Não foi possível verificar permissões. Funcionalidade limitada.', 'error', 'var(--danger)');
+                        // não bloqueia navegação; manter tabs acessíveis
+                        document.querySelectorAll('.admin-tab').forEach(el => el.style.display = 'none');
+                    })
+                    .getAdminStatus();
+            } else {
+                // ambiente de desenvolvimento/visualização local: permite interação (não confundir com produção)
+                document.querySelectorAll('.admin-tab').forEach(el => el.style.display = 'block');
+                console.warn('google.script undefined — rodando em ambiente local ou sem Apps Script.');
+            }
+        });
+
+        function openLimpezaModule() {
+            const menu = document.getElementById('reg-module-menu');
+            const form = document.getElementById('reg-form-panel');
+            if (menu) menu.style.display = 'none';
+            if (form) { form.style.display = 'block'; form.scrollIntoView({ behavior: 'smooth' }); }
+        }
+
+        function openRoupariaoModule() {
+            // Esconde o menu e exibe um painel placeholder para o módulo Rouparião
+            const menu = document.getElementById('reg-module-menu');
+            if (menu) menu.style.display = 'none';
+            let roupariao = document.getElementById('reg-roupariao');
+            if (!roupariao) {
+                roupariao = document.createElement('div');
+                roupariao.id = 'reg-roupariao';
+                roupariao.className = 'form-panel';
+
+                // Build content using DOM methods to avoid template literal injection issues
+                const wrapper = document.createElement('div');
+                wrapper.style.display = 'flex';
+                wrapper.style.flexDirection = 'column';
+                wrapper.style.alignItems = 'center';
+                wrapper.style.gap = '1rem';
+
+                const h2 = document.createElement('h2');
+                h2.style.color = 'var(--primary-solid)';
+                h2.textContent = 'Módulo Rouparião (Em desenvolvimento)';
+
+                const p = document.createElement('p');
+                p.style.color = 'var(--text-muted)';
+                p.style.maxWidth = '600px';
+                p.style.textAlign = 'center';
+                p.textContent = 'Este módulo será implementado em breve. Por enquanto você pode voltar ao menu ou aguardar a implementação.';
+
+                const btnWrap = document.createElement('div');
+                btnWrap.style.display = 'flex';
+                btnWrap.style.gap = '0.5rem';
+
+                const voltarBtn = document.createElement('button');
+                voltarBtn.className = 'btn-submit liquid-glass';
+                voltarBtn.type = 'button';
+                voltarBtn.textContent = 'Voltar';
+                voltarBtn.addEventListener('click', backToRegMenu);
+
+                btnWrap.appendChild(voltarBtn);
+                wrapper.appendChild(h2);
+                wrapper.appendChild(p);
+                wrapper.appendChild(btnWrap);
+                roupariao.appendChild(wrapper);
+
+                const registros = document.getElementById('registros');
+                if (registros) {
+                    const ref = document.getElementById('reg-form-panel');
+                    registros.insertBefore(roupariao, ref);
+                }
+            } else {
+                roupariao.style.display = 'block';
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function backToRegMenu() {
+            const menu = document.getElementById('reg-module-menu');
+            const form = document.getElementById('reg-form-panel');
+            const roupariao = document.getElementById('reg-roupariao');
+            if (form) form.style.display = 'none';
+            if (roupariao) roupariao.style.display = 'none';
+            if (menu) menu.style.display = 'block';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function showToast(message, icon = 'check_circle', color = 'var(--primary-solid)') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'toast liquid-glass-white';
+            toast.style.borderLeftColor = color;
+            // Build toast content using DOM (avoid template literal injection)
+            const icoSpan = document.createElement('span'); icoSpan.className = 'material-symbols-rounded'; icoSpan.style.color = color; icoSpan.style.fontSize = '2rem'; icoSpan.textContent = icon;
+            const msgSpan = document.createElement('span'); msgSpan.style.fontSize = '1rem'; msgSpan.textContent = message;
+            toast.appendChild(icoSpan); toast.appendChild(msgSpan);
+            container.appendChild(toast); setTimeout(() => { toast.style.animation = 'fadeOutToast 0.4s ease forwards'; setTimeout(() => toast.remove(), 400); }, 3500);
+        }
+
+        function setButtonLoading(btn, icon, text) {
+            if (!btn) return;
+            btn.innerHTML = '';
+            const spanIcon = document.createElement('span');
+            spanIcon.className = 'material-symbols-rounded';
+            spanIcon.textContent = icon;
+            spanIcon.style.marginRight = '0.4rem';
+            btn.appendChild(spanIcon);
+            const txt = document.createTextNode(' ' + text);
+            btn.appendChild(txt);
+        }
+
+        function toggleSidebar() { const sidebar = document.getElementById('main-sidebar'); const leftCol = document.getElementById('left-column'); const icon = document.getElementById('sidebar-icon'); if (!sidebar || !leftCol || !icon) return; sidebar.classList.toggle('collapsed'); leftCol.classList.toggle('collapsed'); icon.innerText = sidebar.classList.contains('collapsed') ? 'menu' : 'menu_open'; }
+
+        function setCurrentTime(inputId) { var el = document.getElementById(inputId); if (!el) return; var now = new Date(); var hh = String(now.getHours()).padStart(2, '0'); var mm = String(now.getMinutes()).padStart(2, '0'); el.value = hh + ':' + mm; }
+
+        function switchPanel(panelId, element) { document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active')); if (element) element.classList.add('active'); document.querySelectorAll('.panel').forEach(p => p.classList.remove('active')); const panel = document.getElementById(panelId); if (panel) panel.classList.add('active'); const rp = document.getElementById('dashboard-right-panel'); if (rp) rp.style.display = panelId === 'dashboard' ? 'flex' : 'none'; }
+
+        function switchSubTab(tabId, element) { const parent = element.closest('.form-panel'); if (!parent) return; parent.querySelectorAll('.sub-tab').forEach(el => el.classList.remove('active')); element.classList.add('active'); parent.querySelectorAll('.sub-panel').forEach(p => p.classList.remove('active')); const target = document.getElementById(tabId); if (target) target.classList.add('active'); }
+
+        function toggleAccordion(headerElement) { const content = headerElement.nextElementSibling; if (!content) return; const icon = headerElement.querySelector('.icon-arrow'); const opening = !content.classList.contains('active'); content.classList.toggle('active', opening); if (opening) content.style.maxHeight = content.scrollHeight + 'px'; else content.style.maxHeight = '0px'; if (icon) icon.style.transform = opening ? 'rotate(180deg)' : 'rotate(0deg)'; }
+
+        function setStatus(btnElement, status) { const group = btnElement.parentElement; if (!group) return; group.querySelectorAll('.btn-status').forEach(btn => btn.classList.remove('active')); btnElement.classList.add('active'); const ncBox = group.parentElement.querySelector('.nc-box'); if (ncBox) { if (status === 'nao-conforme') { ncBox.classList.add('active'); ncBox.style.display = 'block'; } else { ncBox.classList.remove('active'); ncBox.style.display = 'none'; } } }
+
+        async function enviarRegistroRondas() {
+            const auditor = document.getElementById('auditor-select') ? document.getElementById('auditor-select').value : '';
+            const area = document.getElementById('area-select') ? document.getElementById('area-select').value : '';
+            if(!auditor || !area) { showToast('Preencha auditor e área', 'error', 'var(--danger)'); return; }
+            const btnSalvar = document.getElementById('btn-salvar-ronda'); if (!btnSalvar) return; const original = btnSalvar.innerHTML; setButtonLoading(btnSalvar, 'sync', 'Processando...'); btnSalvar.disabled = true;
+            const locaisData = [];
+            const blocosLocais = document.querySelectorAll('.accordion-item'); let erroStatus = false;
+            for (let i = 0; i < blocosLocais.length; i++) {
+                const bloco = blocosLocais[i]; let status = ""; const btnStatusAtivo = bloco.querySelector('.btn-status.active');
+                if(btnStatusAtivo) { if(btnStatusAtivo.classList.contains('na')) status = "N/A"; else if(btnStatusAtivo.classList.contains('conforme')) status = "Conforme"; else status = "Não Conforme"; } else erroStatus = true;
+                const itensNC = []; let descricao = ""; let arquivoInfo = null;
+                if(status === "Não Conforme") {
+                    bloco.querySelectorAll(".nc-checkboxes input[type='checkbox']:checked").forEach(cb => itensNC.push(cb.value));
+                    const descEl = bloco.querySelector('.nc-descricao'); descricao = descEl ? descEl.value : '';
+                    const fileInput = bloco.querySelector('.nc-foto');
+                    if (fileInput && fileInput.files.length > 0) { try { arquivoInfo = await lerArquivoBase64Global(fileInput.files[0]); } catch(e) { /* ignore */ } }
+                }
+                locaisData.push({ nomeLocal: bloco.getAttribute('data-local'), status: status, itensNC: itensNC, descricao: descricao, arquivo: arquivoInfo });
+            }
+            if (erroStatus) { btnSalvar.innerHTML = original; btnSalvar.disabled = false; showToast("Marque o Status em todos.", "error", "var(--danger)"); return; }
+            if (typeof google !== 'undefined') { google.script.run.withSuccessHandler(function(res) { btnSalvar.innerHTML = original; btnSalvar.disabled = false; if(res && res.sucesso) { showToast(res.mensagem, 'fact_check'); if (document.getElementById('area-select')) { document.getElementById('area-select').value = ''; renderRondaLocais(); } } else showToast(res ? res.mensagem : 'Erro', 'error', 'var(--danger)'); }).withFailureHandler(function(e) { btnSalvar.innerHTML = original; btnSalvar.disabled = false; showToast("Erro.", 'wifi_off', 'var(--danger)'); }).salvarRonda({ auditor: auditor, area: area, locais: locaisData }); }
+        }
+
+        function toggleNovoItemEstoque() { const form = document.getElementById('novo-item-form'); if (!form) return; form.style.display = form.style.display === 'none' ? 'flex' : 'none'; }
+        function salvarNovoItemEstoque() { const input = document.getElementById('novo-item-nome'); if (!input) return; const nome = input.value.trim().toUpperCase(); if (!nome) return; const tbody = document.getElementById('estoque-tbody'); if (!tbody) return; const tr = document.createElement('tr');
+            const tdItem = document.createElement('td'); tdItem.setAttribute('data-label','Item'); tdItem.className = 'item-nome'; tdItem.textContent = nome;
+            const tdAtual = document.createElement('td'); tdAtual.setAttribute('data-label','Estoque Atual'); tdAtual.textContent = '-';
+            const tdNova = document.createElement('td'); tdNova.setAttribute('data-label','Nova Contagem'); const inputQtd = document.createElement('input'); inputQtd.type = 'number'; inputQtd.className = 'item-qtd'; inputQtd.placeholder = 'Qtd'; inputQtd.style.width = '80px'; inputQtd.style.padding = '0.5rem'; inputQtd.style.borderRadius = '12px'; inputQtd.style.border = '1px solid rgba(61, 172, 184, 0.2)'; inputQtd.style.background = 'white'; tdNova.appendChild(inputQtd);
+            const tdStatus = document.createElement('td'); tdStatus.setAttribute('data-label','Status'); const spanStatus = document.createElement('span'); spanStatus.className = 'badge-estoque status-ok'; spanStatus.textContent = 'Novo'; tdStatus.appendChild(spanStatus);
+            const tdAcoes = document.createElement('td'); tdAcoes.setAttribute('data-label','Ações'); const btn = document.createElement('button'); btn.style.background = 'transparent'; btn.style.border = 'none'; btn.style.color = 'var(--danger)'; btn.style.cursor = 'pointer'; btn.addEventListener('click', function(){ this.closest('tr').remove(); }); const ico = document.createElement('span'); ico.className = 'material-symbols-rounded'; ico.textContent = 'delete'; btn.appendChild(ico); tdAcoes.appendChild(btn);
+            tr.appendChild(tdItem); tr.appendChild(tdAtual); tr.appendChild(tdNova); tr.appendChild(tdStatus); tr.appendChild(tdAcoes); tbody.insertBefore(tr, tbody.firstChild); input.value = ''; toggleNovoItemEstoque(); showToast('Adicionado à tabela!', 'add_task'); }
+        function enviarTodasContagensEstoque() { const linhas = document.querySelectorAll('#estoque-tbody tr'); const contagens = []; linhas.forEach(tr => { const input = tr.querySelector('.item-qtd'); if (input && input.value) contagens.push({ item: tr.querySelector('.item-nome').innerText, quantidade: input.value }); }); if (contagens.length === 0) return; const btnSalvar = document.getElementById('btn-salvar-estoque'); if (!btnSalvar) return; const original = btnSalvar.innerHTML; setButtonLoading(btnSalvar, 'sync', 'Salvando...'); btnSalvar.disabled = true; if (typeof google !== 'undefined') { google.script.run.withSuccessHandler(function(res) { btnSalvar.disabled = false; btnSalvar.innerHTML = original; if(res && res.sucesso) { showToast(res.mensagem, 'done_all'); linhas.forEach(tr => { const inp = tr.querySelector('.item-qtd'); if(inp) inp.value = ''; }); } else showToast(res ? res.mensagem : 'Erro', 'error', 'var(--danger)'); }).withFailureHandler(function(e) { btnSalvar.disabled = false; btnSalvar.innerHTML = original; showToast("Erro.", 'wifi_off', 'var(--danger)'); }).salvarContagensLote(contagens); } }
+        async function enviarProtocoloEPI() { const dataEntrega = document.getElementById('epi-data') ? document.getElementById('epi-data').value : ''; const fileInput = document.getElementById('epi-file'); if(!dataEntrega || !fileInput || fileInput.files.length === 0) return; const btn = document.getElementById('btn-salvar-epi'); if (!btn) return; const original = btn.innerHTML; setButtonLoading(btn, 'sync', 'Enviando...'); btn.disabled = true; try { const arquivoInfo = await lerArquivoBase64Global(fileInput.files[0]); if (typeof google !== 'undefined') { google.script.run.withSuccessHandler(function(res) { btn.innerHTML = original; btn.disabled = false; if(res && res.sucesso) { showToast(res.mensagem, 'cloud_done'); document.getElementById('epi-data').value=''; fileInput.value=''; } }).withFailureHandler(function(e) { btn.innerHTML = original; btn.disabled = false; showToast("Erro de rede.", 'wifi_off', 'var(--danger)'); }).salvarProtocoloEPI({ dataEntrega: dataEntrega, arquivo: arquivoInfo }); } } catch(e) { btn.innerHTML = original; btn.disabled = false; }
+        }
+        async function enviarNotaFiscal() { const dataNF = document.getElementById('nf-data') ? document.getElementById('nf-data').value : ''; const forn = document.getElementById('nf-forn') ? document.getElementById('nf-forn').value : ''; const fileInput = document.getElementById('nf-file'); if(!dataNF || !forn || !fileInput || fileInput.files.length === 0) return; const btn = document.getElementById('btn-salvar-nf'); if (!btn) return; const original = btn.innerHTML; setButtonLoading(btn, 'sync', 'Enviando...'); btn.disabled = true; try { const arquivoInfo = await lerArquivoBase64Global(fileInput.files[0]); if (typeof google !== 'undefined') { google.script.run.withSuccessHandler(function(res) { btn.innerHTML = original; btn.disabled = false; if(res && res.sucesso) { showToast(res.mensagem, 'cloud_done'); document.getElementById('nf-data').value=''; document.getElementById('nf-forn').value=''; fileInput.value=''; } }).withFailureHandler(function(e) { btn.innerHTML = original; btn.disabled = false; showToast("Erro de rede.", 'wifi_off', 'var(--danger)'); }).salvarNotaFiscal({ dataNF: dataNF, fornecedor: forn, arquivo: arquivoInfo }); } } catch(e) { btn.innerHTML = original; btn.disabled = false; }
+        }
+        function enviarGiroLeito() { const btnSalvar = document.getElementById('btn-salvar-giro'); if (!btnSalvar) return; const original = btnSalvar.innerHTML; setButtonLoading(btnSalvar, 'sync', 'Registrando...'); btnSalvar.disabled = true; const dados = { data: document.getElementById('giro-data') ? document.getElementById('giro-data').value : '', hora: document.getElementById('giro-hora') ? document.getElementById('giro-hora').value : '', setor: document.getElementById('giro-setor') ? document.getElementById('giro-setor').value : '', leito: document.getElementById('giro-leito') ? document.getElementById('giro-leito').value : '' }; if (typeof google !== 'undefined') { google.script.run.withSuccessHandler(function(res) { btnSalvar.innerHTML = original; btnSalvar.disabled = false; if(res && res.sucesso) { showToast(res.mensagem, 'sync_alt', 'var(--primary-solid)'); if (document.getElementById('giro-setor')) document.getElementById('giro-setor').value = ""; if (document.getElementById('giro-leito')) document.getElementById('giro-leito').innerHTML = '<option value="">Selecione o Setor primeiro...</option>'; } }).withFailureHandler(function(e) { btnSalvar.innerHTML = original; btnSalvar.disabled = false; showToast("Erro.", 'wifi_off', 'var(--danger)'); }).salvarGiroLeito(dados); } }
+
+        async function enviarRondaTecnica() {
+            const data = document.getElementById('ronda-tecnica-data') ? document.getElementById('ronda-tecnica-data').value : '';
+            const setor = document.getElementById('ronda-tecnica-setor') ? document.getElementById('ronda-tecnica-setor').value : '';
+            const leito = document.getElementById('ronda-tecnica-leito') ? document.getElementById('ronda-tecnica-leito').value : '';
+            if (!data || !setor || !leito) { showToast("Preencha todos os campos obrigatórios.", "error", "var(--danger)"); return; }
+            const btnSalvar = document.querySelector('#ronda-tecnica .btn-submit'); if (!btnSalvar) return; const original = btnSalvar.innerHTML; setButtonLoading(btnSalvar, 'sync', 'Processando...'); btnSalvar.disabled = true;
+            const checklist = {}; const rows = document.querySelectorAll('#ronda-tecnica .checklist-table tbody tr'); rows.forEach(row => { const item = row.cells[0].innerText.toLowerCase().replace(/\s+/g, '-').replace(/[çã]/g, c => ({'ç':'c','ã':'a'})[c] || c); const conforme = row.querySelector('input[value="conforme"]:checked'); const naoConforme = row.querySelector('input[value="nao-conforme"]:checked'); const observacao = row.querySelector('input[type="text"]').value; checklist[item] = { status: conforme ? 'conforme' : naoConforme ? 'nao-conforme' : 'nao-avaliado', observacao: observacao }; });
+            const dados = { data: data, setor: setor, leito: leito, checklist: checklist };
+            if (typeof google !== 'undefined') { google.script.run.withSuccessHandler(function(res) { btnSalvar.innerHTML = original; btnSalvar.disabled = false; if (res && res.sucesso) { showToast(res.mensagem, 'fact_check'); if (document.getElementById('ronda-tecnica-data')) document.getElementById('ronda-tecnica-data').value = ''; if (document.getElementById('ronda-tecnica-setor')) document.getElementById('ronda-tecnica-setor').value = ''; if (document.getElementById('ronda-tecnica-leito')) document.getElementById('ronda-tecnica-leito').value = ''; document.querySelectorAll('#ronda-tecnica input[type="radio"]').forEach(radio => radio.checked = false); document.querySelectorAll('#ronda-tecnica input[type="text"]').forEach(input => input.value = ''); } else { showToast(res ? res.mensagem : 'Erro', 'error', 'var(--danger)'); } }).withFailureHandler(function(e) { btnSalvar.innerHTML = original; btnSalvar.disabled = false; showToast("Erro.", 'wifi_off', 'var(--danger)'); }).salvarRondaTecnica(dados); }
+        }
+
+        // Funções da Rouparia
+        function addHistoricoRoupariaRow(modulo, idRegistro, setor, tipo, data, qtd, prontuario) {
+            const tableId = modulo === 'Entrega' ? 'table-hist-entregas' : 'table-hist-solic';
+            const tbody = document.getElementById(tableId);
+            if (!tbody) return;
+            const msgEl = document.getElementById(modulo === 'Entrega' ? 'msg-sem-entregas' : 'msg-sem-solic');
+            if (msgEl) msgEl.style.display = 'none';
+            
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td data-label="Protocolo">${idRegistro}<br><small style="color:var(--text-muted)">Pront: ${prontuario}</small></td>
+                <td data-label="Setor/Tipo">${setor}<br><small style="color:var(--text-muted)">${tipo}</small></td>
+                <td data-label="Data/Qtd">${data}<br><small style="color:var(--text-muted)">Qtd: ${qtd}</small></td>
+                <td data-label="Status" class="status-cell"><span class="badge-estoque status-critical" style="font-size:0.75rem;">Pendente</span></td>
+                <td data-label="Ação"><button type="button" class="btn-submit liquid-glass" style="padding: 0.4rem 0.8rem; font-size: 0.8rem; margin:0;" onclick="marcarRoupariaAtendido('${idRegistro}', '${modulo}', this)"><span class="material-symbols-rounded" style="font-size:1rem; margin:0;">check</span></button></td>
+            `;
+            tbody.insertBefore(tr, tbody.firstChild);
+        }
+
+        function enviarRegistroRouparia(modulo) {
+            const prefix = modulo === 'Entrega' ? 'roup-entrega' : 'roup-solic';
+            const dataEl = document.getElementById(prefix + '-data');
+            const horaEl = document.getElementById(prefix + '-hora');
+            const setorEl = document.getElementById(prefix + '-setor');
+            const tipoEl = document.getElementById(prefix + '-tipo');
+            const qtdEl = document.getElementById(prefix + '-qtd');
+            const prontuarioEl = document.getElementById(prefix + '-prontuario');
+            if(!dataEl || !horaEl || !setorEl || !tipoEl || !qtdEl || !prontuarioEl) return;
+            
+            const btnId = modulo === 'Entrega' ? 'btn-salvar-roup-entrega' : 'btn-salvar-roup-solic';
+            const btn = document.getElementById(btnId);
+            const original = btn.innerHTML; setButtonLoading(btn, 'sync', 'Gravando...'); btn.disabled = true;
+
+            const dados = { modulo: modulo, data: dataEl.value, hora: horaEl.value, setor: setorEl.value, tipo: tipoEl.value, qtd: qtdEl.value, prontuario: prontuarioEl.value };
+            // Generates a random session ID for frontend history
+            const idRegistro = 'ROUP-' + Math.random().toString(36).substr(2, 6).toUpperCase();
+            dados.idRegistro = idRegistro;
+
+            if (typeof google !== 'undefined') {
+                google.script.run.withSuccessHandler(function(res) {
+                    btn.innerHTML = original; btn.disabled = false;
+                    if(res && res.sucesso) { 
+                        showToast(res.mensagem, 'check_circle'); 
+                        addHistoricoRoupariaRow(modulo, res.idRegistro || idRegistro, dados.setor, dados.tipo, dados.data, dados.qtd, dados.prontuario);
+                        document.getElementById('form-' + prefix).reset();
+                    } else showToast(res ? res.mensagem : 'Erro ao gravar!', 'error', 'var(--danger)');
+                }).withFailureHandler(function(e) {
+                    btn.innerHTML = original; btn.disabled = false; showToast("Erro de rede.", 'wifi_off', 'var(--danger)');
+                }).salvarRegistroRouparia(dados);
+            } else {
+                setTimeout(() => {
+                    btn.innerHTML = original; btn.disabled = false;
+                    showToast('Modo de Teste Local - Salvo com sucesso', 'check_circle');
+                    addHistoricoRoupariaRow(modulo, idRegistro, dados.setor, dados.tipo, dados.data, dados.qtd, dados.prontuario);
+                    document.getElementById('form-' + prefix).reset();
+                }, 800);
+            }
+        }
+
+        function marcarRoupariaAtendido(idRegistro, modulo, btnEl) {
+            const original = btnEl.innerHTML; setButtonLoading(btnEl, 'sync', ''); btnEl.disabled = true;
+            if (typeof google !== 'undefined') {
+                google.script.run.withSuccessHandler(function(res) {
+                    btnEl.innerHTML = original; btnEl.disabled = false;
+                    if(res && res.sucesso) { 
+                        showToast(res.mensagem, 'fact_check'); 
+                        const tr = btnEl.closest('tr');
+                        const statusCell = tr.querySelector('.status-cell');
+                        if (statusCell) statusCell.innerHTML = '<span class="badge-estoque status-ok" style="font-size:0.75rem;">Atendido</span>';
+                        btnEl.style.display = 'none';
+                    } else showToast(res ? res.mensagem : 'Erro ao atualizar status', 'error', 'var(--danger)');
+                }).withFailureHandler(function(e) {
+                    btnEl.innerHTML = original; btnEl.disabled = false; showToast("Erro de rede.", 'wifi_off', 'var(--danger)');
+                }).atualizarStatusRouparia(idRegistro, modulo);
+            } else {
+                setTimeout(() => {
+                    btnEl.innerHTML = original; btnEl.disabled = false; showToast('Modo de Teste Local - Status Atualizado', 'fact_check');
+                    const tr = btnEl.closest('tr'); const statusCell = tr.querySelector('.status-cell');
+                    if (statusCell) statusCell.innerHTML = '<span class="badge-estoque status-ok" style="font-size:0.75rem;">Atendido</span>';
+                    btnEl.style.display = 'none';
+                }, 800);
+            }
+        }
+
+        function enviarRegistroColeta() {
+            const dataEl = document.getElementById('roup-coleta-data');
+            const horaEl = document.getElementById('roup-coleta-hora');
+            const qtdEl = document.getElementById('roup-coleta-qtd');
+            if(!dataEl || !horaEl || !qtdEl) return;
+            const btn = document.getElementById('btn-salvar-roup-coleta');
+            const original = btn.innerHTML; setButtonLoading(btn, 'sync', 'Gravando...'); btn.disabled = true;
+            const dados = { data: dataEl.value, hora: horaEl.value, qtd: qtdEl.value };
+
+            if (typeof google !== 'undefined') {
+                google.script.run.withSuccessHandler(function(res) {
+                    btn.innerHTML = original; btn.disabled = false;
+                    if(res && res.sucesso) { showToast(res.mensagem, 'cloud_done'); document.getElementById('form-roup-coleta').reset(); } 
+                    else showToast(res ? res.mensagem : 'Erro ao gravar coleta!', 'error', 'var(--danger)');
+                }).withFailureHandler(function(e) {
+                    btn.innerHTML = original; btn.disabled = false; showToast("Erro de rede.", 'wifi_off', 'var(--danger)');
+                }).salvarColetaRouparia(dados);
+            } else {
+                setTimeout(() => { btn.innerHTML = original; btn.disabled = false; showToast('Modo de Teste Local - Coleta Salva', 'cloud_done'); document.getElementById('form-roup-coleta').reset(); }, 800);
+            }
+        }
+    </script>
+</body>
+</html>
