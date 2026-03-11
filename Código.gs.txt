@@ -54,7 +54,7 @@ var PLANILHA_ID = "10SfpMy0FoY7v5po-RKXx3r-Xbwr-LtnyoTvOw1I-RzI";
 // FUNÇÕES DE SALVAMENTO
 // =========================================================================
 
-// NOVO: Limpeza (com leitos, horários, avaliação e checklist de áreas)
+// NOVO: Limpeza (com turno, leitos, horários, avaliação e checklist de áreas)
 function salvarRegistroLimpezaNovo(dados) {
   try {
     var ss = SpreadsheetApp.openById(PLANILHA_ID);
@@ -62,6 +62,8 @@ function salvarRegistroLimpezaNovo(dados) {
     if (!aba) return {sucesso: false, mensagem: "Aba 'Registos de Limpeza' não encontrada."};
     
     var dataTimestamp = new Date();
+    // Orientação de cabeçalhos na aba "Registos de Limpeza":
+    // A: Timestamp | B: Data da Limpeza | C: Setor/Local | D: Turno | E: Leitos (Resumo) | F: Avaliação | G: Checklist de Áreas
     
     // Processar leitos com horários
     var leitosResumo = dados.leitos.map(function(leito) {
@@ -81,6 +83,7 @@ function salvarRegistroLimpezaNovo(dados) {
       dataTimestamp,
       dados.data,
       dados.setor,
+      dados.turno || "",
       leitosResumo,
       dados.avaliacao,
       checklistResumo
